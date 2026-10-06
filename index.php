@@ -23,6 +23,12 @@
     <ul class="nav-links">
         <li><a id="nav-home" class="active" onclick="showView('home')">Главная</a></li>
         <li><a id="nav-calendar" onclick="showView('calendar')">Календарь</a></li>
+        <li id="nav-admin-item" style="display:none;">
+            <a href="/pages/admin.php" class="admin-link">🛡️ Админ-панель</a>
+        </li>
+        <li id="nav-courses-item" style="display:none;">
+            <a href="/pages/admin-courses.php" class="admin-link">📚 Мои курсы</a>
+        </li>
     </ul>
 
     <!-- Блок авторизации: кнопка "Войти" ИЛИ меню пользователя -->
@@ -37,6 +43,7 @@
                 <div class="user-dropdown-header">
                     <div class="user-name" id="user-name">Пользователь</div>
                     <div class="user-email" id="user-email">user@mail.com</div>
+                    <div id="user-role-badge" style="margin-top:6px;"></div>
                 </div>
                 <button class="dropdown-item" onclick="logout()">Выйти</button>
             </div>
@@ -53,84 +60,8 @@
             <p>Полезные и интерактивные программы для развития цифровых, социальных и профессиональных навыков</p>
         </div>
 
-        <div class="courses-grid">
-            <!-- Курс 1 -->
-            <article class="course-card">
-                <div class="card-image-wrapper">
-                    <span class="category-badge">Для подростков и молодежи</span>
-                    <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=80"
-                         alt="Основы контент-менеджмента" class="card-image">
-                </div>
-                <div class="card-content">
-                    <h3 class="card-title">Основы контент-менеджмента</h3>
-                    <p class="card-description">
-                        Улучшите свои знания о создании контента. Научитесь создавать собственные медиапродукты: фото, видео, тексты для статей и постов.
-                    </p>
-                    <div class="card-meta">
-                            <span class="meta-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                                3 модуля
-                            </span>
-                        <span class="meta-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                Денис Дубровский
-                            </span>
-                    </div>
-                    <a href="#" class="card-button">Подробнее о курсе</a>
-                </div>
-            </article>
-
-            <!-- Курс 2 -->
-            <article class="course-card">
-                <div class="card-image-wrapper">
-                    <span class="category-badge">Для подростков и молодежи</span>
-                    <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80"
-                         alt="Цифровая грамотность" class="card-image">
-                </div>
-                <div class="card-content">
-                    <h3 class="card-title">Цифровая грамотность</h3>
-                    <p class="card-description">
-                        Узнайте всё о цифровой безопасности, информационной грамотности и цифровом этикете. Научитесь безопасно взаимодействовать в соцсетях.
-                    </p>
-                    <div class="card-meta">
-                            <span class="meta-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                                6 модулей
-                            </span>
-                        <span class="meta-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                Денис Дубровский
-                            </span>
-                    </div>
-                    <a href="#" class="card-button">Подробнее о курсе</a>
-                </div>
-            </article>
-
-            <!-- Курс 3 -->
-            <article class="course-card">
-                <div class="card-image-wrapper">
-                    <span class="category-badge">Для волонтеров</span>
-                    <img src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=800&q=80"
-                         alt="Волонтерство в ЮНИСЕФ" class="card-image">
-                </div>
-                <div class="card-content">
-                    <h3 class="card-title">Волонтерство в ЮНИСЕФ</h3>
-                    <p class="card-description">
-                        Узнайте о деятельности Детского Фонда ООН и возможностях для молодежного волонтерства. Курс включает историю организации и критерии.
-                    </p>
-                    <div class="card-meta">
-                            <span class="meta-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                40 минут
-                            </span>
-                        <span class="meta-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                Денис Дубровский
-                            </span>
-                    </div>
-                    <a href="#" class="card-button">Подробнее о курсе</a>
-                </div>
-            </article>
+        <div class="courses-grid" id="courses-grid">
+            <p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-secondary);">Загрузка курсов...</p>
         </div>
     </section>
 

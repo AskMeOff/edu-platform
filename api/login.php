@@ -11,21 +11,12 @@ $email = trim($data['email'] ?? '');
 $password = $data['password'] ?? '';
 $remember = $data['remember'] ?? false;
 
-// Валидация
 $errors = [];
-if (!validateEmail($email)) {
-    $errors['email'] = 'Введите корректный email';
-}
-if (empty($password)) {
-    $errors['password'] = 'Введите пароль';
-}
+if (!validateEmail($email)) $errors['email'] = 'Введите корректный email';
+if (empty($password)) $errors['password'] = 'Введите пароль';
+if (!empty($errors)) sendResponse(false, [], $errors, 422);
 
-if (!empty($errors)) {
-    sendResponse(false, [], $errors, 422);
-}
-
-// Поиск пользователя
-$stmt = $pdo->prepare("SELECT id, name, email, password_hash FROM users WHERE email = ?");
+$stmt = $pdo->prepare("SELECT id, name, email, password_hash, role, status FROM users WHERE email = ?");
 $stmt->execute([$email]);
 $user = $stmt->fetch();
 
@@ -33,15 +24,18 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
     sendResponse(false, [], ['credentials' => 'Неверный email или пароль'], 401);
 }
 
+if ($user['status'] === 'blocked') {
+    sendResponse(false, [], ['credentials' => 'Ваш аккаунт заблокирован. Обратитесь к администратору.'], 403);
+}
+
 // Создание сессии
 $_SESSION['user_id'] = $user['id'];
 $_SESSION['user_name'] = $user['name'];
 $_SESSION['user_email'] = $user['email'];
+$_SESSION['user_role'] = $user['role'];
 
-// Если "Запомнить меня" - продлеваем жизнь куки сессии на 30 дней
 if ($remember) {
-    $lifetime = 30 * 24 * 60 * 60; // 30 дней в секундах
-    // ВАЖНО: session_set_cookie_params() удален, так как сессия уже запущена в config.php
+    $lifetime = 30 * 24 * 60 * 60;
     setcookie(session_name(), session_id(), time() + $lifetime, '/');
 }
 
@@ -49,7 +43,10 @@ sendResponse(true, [
     'user' => [
         'id' => $user['id'],
         'name' => $user['name'],
-        'email' => $user['email']
+        'email' => $user['email'],
+        'role' => $user['role'],
+        'role_name' => ROLE_NAMES[$user['role']],
+        'role_color' => ROLE_COLORS[$user['role']]
     ]
 ]);
 ?>

@@ -17,16 +17,38 @@ const SMTP_USER = 'wladislaw10932@gmail.com'; // Твой email
 const SMTP_PASS = 'ewlx uipl kdnn nymb';     // 16-значный App Password (без пробелов!)
 const SMTP_FROM_NAME = 'EduPlatform';
 
-// Подключаем классы PHPMailer в глобальной области видимости
-require_once __DIR__ . '/../vendor/PHPMailer/src/Exception.php';
-require_once __DIR__ . '/../vendor/PHPMailer/src/PHPMailer.php';
-require_once __DIR__ . '/../vendor/PHPMailer/src/SMTP.php';
 
-// Импортируем классы (это должно быть ВНЕ функций!)
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
+// ===== РОЛИ ПОЛЬЗОВАТЕЛЕЙ =====
+const ROLE_STUDENT     = 'student';
+const ROLE_TEACHER     = 'teacher';
+const ROLE_ADMIN       = 'admin';
+const ROLE_SUPER_ADMIN = 'super_admin';
 
-// Подключение к БД
+// Иерархия ролей (число = уровень доступа)
+const ROLE_LEVELS = [
+    ROLE_STUDENT     => 1,
+    ROLE_TEACHER     => 2,
+    ROLE_ADMIN       => 3,
+    ROLE_SUPER_ADMIN => 4,
+];
+
+// Человекочитаемые названия ролей
+const ROLE_NAMES = [
+    ROLE_STUDENT     => 'Обучающийся',
+    ROLE_TEACHER     => 'Преподаватель',
+    ROLE_ADMIN       => 'Администратор',
+    ROLE_SUPER_ADMIN => 'Супер-администратор',
+];
+
+// Цвета для бейджей (используются в UI)
+const ROLE_COLORS = [
+    ROLE_STUDENT     => '#64748b',
+    ROLE_TEACHER     => '#2563eb',
+    ROLE_ADMIN       => '#f59e0b',
+    ROLE_SUPER_ADMIN => '#ef4444',
+];
+
+// ===== ПОДКЛЮЧЕНИЕ К БД =====
 try {
     $pdo = new PDO(
         "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
@@ -44,6 +66,7 @@ try {
     exit;
 }
 
+// ===== ЗАГОЛОВКИ =====
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
@@ -56,7 +79,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 session_start();
 
-// Утилиты
+// ===== PHPMAILER =====
+require_once __DIR__ . '/../vendor/PHPMailer/src/Exception.php';
+require_once __DIR__ . '/../vendor/PHPMailer/src/PHPMailer.php';
+require_once __DIR__ . '/../vendor/PHPMailer/src/SMTP.php';
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+// ===== УТИЛИТЫ =====
 function sendResponse($success, $data = [], $error = null, $code = 200) {
     http_response_code($code);
     echo json_encode([
@@ -75,66 +106,73 @@ function generateToken($length = 32) {
     return bin2hex(random_bytes($length));
 }
 
-// ===== НОВАЯ ФУНКЦИЯ ОТПРАВКИ ПИСЕМ ЧЕРЕЗ PHPMAILER =====
+// ===== ПРОВЕРКА АВТОРИЗАЦИИ =====
+function requireAuth() {
+    if (!isset($_SESSION['user_id'])) {
+        sendResponse(false, [], 'Требуется авторизация', 401);
+    }
+}
+
+// ===== ПРОВЕРКА РОЛИ =====
+function getCurrentUserRole() {
+    return $_SESSION['user_role'] ?? ROLE_STUDENT;
+}
+
+function getRoleLevel($role) {
+    return ROLE_LEVELS[$role] ?? 0;
+}
+
+function hasRole($requiredRole) {
+    return getRoleLevel(getCurrentUserRole()) >= getRoleLevel($requiredRole);
+}
+
+function requireRole($requiredRole) {
+    requireAuth();
+    if (!hasRole($requiredRole)) {
+        sendResponse(false, [], 'Недостаточно прав', 403);
+    }
+}
+
+function canManageUser($targetUserRole) {
+    $myRole = getCurrentUserRole();
+    $myLevel = getRoleLevel($myRole);
+    $targetLevel = getRoleLevel($targetUserRole);
+
+    // Можно управлять только теми, у кого уровень ниже
+    // Супер-админ может управлять всеми, админ — всеми кроме супер-админа
+    return $myLevel > $targetLevel;
+}
+
+// ===== ОТПРАВКА ПИСЕМ =====
 function sendResetEmail($email, $token) {
-    // Подключаем классы PHPMailer
-
-
     $mail = new PHPMailer(true);
-
     try {
-        // Настройки сервера
         $mail->isSMTP();
         $mail->Host       = SMTP_HOST;
         $mail->SMTPAuth   = true;
         $mail->Username   = SMTP_USER;
         $mail->Password   = SMTP_PASS;
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS; // Используем TLS
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port       = SMTP_PORT;
         $mail->CharSet    = 'UTF-8';
-
-        // Отправитель и получатель
         $mail->setFrom(SMTP_USER, SMTP_FROM_NAME);
         $mail->addAddress($email);
 
-        // Контент письма
-        $resetLink = SITE_URL . "reset-password.php?token=" . $token;
-
+        $resetLink = SITE_URL . "pages/reset-password.php?token=" . $token;
         $mail->isHTML(true);
         $mail->Subject = "Восстановление пароля - " . SITE_NAME;
-        $mail->Body    = "
-            <html>
-            <head><title>Восстановление пароля</title></head>
-            <body style='font-family: Arial, sans-serif; line-height: 1.6; color: #333;'>
-                <div style='max-width: 600px; margin: 0 auto; padding: 20px; background: #f8fafc;'>
-                    <div style='background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);'>
-                        <h2 style='color: #2563eb;'>Здравствуйте!</h2>
-                        <p>Вы запросили восстановление пароля на сайте <strong>" . SITE_NAME . "</strong>.</p>
-                        <p>Для создания нового пароля нажмите на кнопку ниже:</p>
-                        <p style='text-align: center; margin: 30px 0;'>
-                            <a href='$resetLink' style='background: #2563eb; color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block;'>
-                                Сбросить пароль
-                            </a>
-                        </p>
-                        <p>Или скопируйте ссылку в браузер:</p>
-                        <p style='background: #f1f5f9; padding: 12px; border-radius: 6px; word-break: break-all; font-size: 0.9rem;'>
-                            <a href='$resetLink' style='color: #2563eb;'>$resetLink</a>
-                        </p>
-                        <p style='color: #64748b; font-size: 0.9rem;'>⏰ Ссылка действительна в течение 1 часа.</p>
-                        <hr style='border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;'>
-                        <p style='color: #64748b; font-size: 0.85rem;'>
-                            Если вы не запрашивали восстановление пароля, просто проигнорируйте это письмо.
-                        </p>
-                    </div>
-                </div>
-            </body>
-            </html>
+        $mail->Body = "
+            <html><body style='font-family: Arial; line-height: 1.6;'>
+                <h2 style='color: #2563eb;'>Здравствуйте!</h2>
+                <p>Вы запросили восстановление пароля на сайте " . SITE_NAME . ".</p>
+                <p><a href='$resetLink' style='background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block;'>Сбросить пароль</a></p>
+                <p>Или скопируйте: $resetLink</p>
+                <p style='color: #64748b;'>Ссылка действительна 1 час.</p>
+            </body></html>
         ";
-
         $mail->send();
         return true;
     } catch (Exception $e) {
-        // Логируем ошибку для отладки
         error_log("PHPMailer Error: " . $mail->ErrorInfo);
         return false;
     }
