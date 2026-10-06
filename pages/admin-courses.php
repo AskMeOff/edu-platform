@@ -23,12 +23,32 @@ $isAdmin = in_array($_SESSION['user_role'], [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
 <body>
 <nav class="navbar">
     <a href="/" class="nav-brand">EduPlatform</a>
+
+    <!-- Десктопное меню -->
     <ul class="nav-links">
         <li><a href="/">← На сайт</a></li>
         <?php if ($isAdmin): ?>
             <li><a href="/pages/admin.php">🛡️ Пользователи</a></li>
         <?php endif; ?>
     </ul>
+
+    <!-- Кнопка бургер-меню -->
+    <button class="burger-menu" id="burger-menu" onclick="toggleMobileMenu()" aria-label="Меню">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Мобильное меню -->
+    <div class="mobile-menu" id="mobile-menu">
+        <ul class="mobile-nav-links">
+            <li><a href="/" onclick="toggleMobileMenu();">← На сайт</a></li>
+            <?php if ($isAdmin): ?>
+                <li><a href="/pages/admin.php" onclick="toggleMobileMenu();">🛡️ Пользователи</a></li>
+            <?php endif; ?>
+        </ul>
+    </div>
+
     <div id="auth-area">
         <div class="user-menu">
             <button class="user-avatar" onclick="toggleUserDropdown()"><?= mb_substr($_SESSION['user_name'], 0, 1) ?></button>
@@ -36,7 +56,7 @@ $isAdmin = in_array($_SESSION['user_role'], [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
                 <div class="user-dropdown-header">
                     <div class="user-name"><?= htmlspecialchars($_SESSION['user_name']) ?></div>
                     <div class="user-email"><?= htmlspecialchars($_SESSION['user_email']) ?></div>
-                    <div class="role-badge" style="margin-top:6px;background:<?= ROLE_COLORS[$_SESSION['user_role']] ?>;color:white;padding:2px 8px;border-radius:12px;font-size:0.75rem;display:inline-block;"><?= ROLE_NAMES[$_SESSION['user_role']] ?></div>
+                    <div class="role-badge" style="margin-top:6px;display:inline-block;background:<?= ROLE_COLORS[$_SESSION['user_role']] ?>;color:white;padding:2px 8px;border-radius:12px;font-size:0.75rem;"><?= ROLE_NAMES[$_SESSION['user_role']] ?></div>
                 </div>
                 <button class="dropdown-item" onclick="logout()">Выйти</button>
             </div>

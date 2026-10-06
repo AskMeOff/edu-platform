@@ -52,4 +52,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (modal && modal.classList.contains('open')) toggleModal();
         }
     });
+
+    // Закрытие мобильного меню при клике вне
+    document.addEventListener('click', (e) => {
+        const burger = document.getElementById('burger-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        if (burger && mobileMenu && !burger.contains(e.target) && !mobileMenu.contains(e.target)) {
+            burger.classList.remove('active');
+            mobileMenu.classList.remove('open');
+        }
+    });
 });

@@ -88,3 +88,14 @@ function updatePasswordStrength(password) {
     else if (score <= 3) bar.classList.add('medium');
     else bar.classList.add('strong');
 }
+
+// ===== МОБИЛЬНОЕ МЕНЮ =====
+function toggleMobileMenu() {
+    const burger = document.getElementById('burger-menu');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    if (!burger || !mobileMenu) return;
+
+    burger.classList.toggle('active');
+    mobileMenu.classList.toggle('open');
+}

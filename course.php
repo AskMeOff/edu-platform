@@ -23,9 +23,26 @@ if (!$courseId) {
 <!-- Навигация -->
 <nav class="navbar">
     <a href="/" class="nav-brand">EduPlatform</a>
+
+    <!-- Десктопное меню -->
     <ul class="nav-links">
         <li><a href="/">Главная</a></li>
     </ul>
+
+    <!-- Кнопка бургер-меню -->
+    <button class="burger-menu" id="burger-menu" onclick="toggleMobileMenu()" aria-label="Меню">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Мобильное меню -->
+    <div class="mobile-menu" id="mobile-menu">
+        <ul class="mobile-nav-links">
+            <li><a href="/" onclick="toggleMobileMenu();">Главная</a></li>
+        </ul>
+    </div>
+
     <div id="auth-area">
         <button class="btn-auth" id="btn-open-auth" onclick="window.location.href='/'">Войти</button>
         <div class="user-menu" id="user-menu" style="display:none;">

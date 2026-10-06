@@ -145,6 +145,8 @@ function updateAuthUI(user) {
     const roleBadge = document.getElementById('user-role-badge');
     const adminItem = document.getElementById('nav-admin-item');
     const coursesItem = document.getElementById('nav-courses-item');
+    const mobileAdminItem = document.getElementById('mobile-nav-admin-item');
+    const mobileCoursesItem = document.getElementById('mobile-nav-courses-item');
 
     if (!btnOpen || !userMenu) return;
 
@@ -161,6 +163,7 @@ function updateAuthUI(user) {
             roleBadge.innerHTML = '';
         }
 
+        // Десктопное меню
         if (adminItem) {
             if (user.role === 'admin' || user.role === 'super_admin') {
                 adminItem.style.display = 'block';
@@ -176,10 +179,29 @@ function updateAuthUI(user) {
                 coursesItem.style.display = 'none';
             }
         }
+
+        // Мобильное меню
+        if (mobileAdminItem) {
+            if (user.role === 'admin' || user.role === 'super_admin') {
+                mobileAdminItem.style.display = 'block';
+            } else {
+                mobileAdminItem.style.display = 'none';
+            }
+        }
+
+        if (mobileCoursesItem) {
+            if (user.role === 'admin' || user.role === 'super_admin' || user.role === 'teacher') {
+                mobileCoursesItem.style.display = 'block';
+            } else {
+                mobileCoursesItem.style.display = 'none';
+            }
+        }
     } else {
         btnOpen.style.display = 'inline-block';
         userMenu.style.display = 'none';
         if (adminItem) adminItem.style.display = 'none';
         if (coursesItem) coursesItem.style.display = 'none';
+        if (mobileAdminItem) mobileAdminItem.style.display = 'none';
+        if (mobileCoursesItem) mobileCoursesItem.style.display = 'none';
     }
 }

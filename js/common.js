@@ -69,3 +69,11 @@ function formatDateLong(dateStr) {
     const monthNames = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
     return `${parseInt(d)} ${monthNames[parseInt(m) - 1]} ${y}`;
 }
+
+function toggleMobileMenu() {
+    const burger = document.getElementById('burger-menu');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (!burger || !mobileMenu) return;
+    burger.classList.toggle('active');
+    mobileMenu.classList.toggle('open');
+}

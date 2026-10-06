@@ -28,10 +28,28 @@ if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'] ?? '', ['ad
 <body>
 <nav class="navbar">
     <a href="/" class="nav-brand">EduPlatform</a>
+
+    <!-- Десктопное меню -->
     <ul class="nav-links">
         <li><a href="/">← На сайт</a></li>
         <li><a href="/pages/admin-courses.php">📚 Курсы</a></li>
     </ul>
+
+    <!-- Кнопка бургер-меню -->
+    <button class="burger-menu" id="burger-menu" onclick="toggleMobileMenu()" aria-label="Меню">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Мобильное меню -->
+    <div class="mobile-menu" id="mobile-menu">
+        <ul class="mobile-nav-links">
+            <li><a href="/" onclick="toggleMobileMenu();">← На сайт</a></li>
+            <li><a href="/pages/admin-courses.php" onclick="toggleMobileMenu();">📚 Курсы</a></li>
+        </ul>
+    </div>
+
     <div id="auth-area">
         <div class="user-menu">
             <button class="user-avatar" onclick="toggleUserDropdown()"><?= mb_substr($_SESSION['user_name'], 0, 1) ?></button>
@@ -121,7 +139,7 @@ if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'] ?? '', ['ad
 
 <script>
     window.IS_ADMIN = true;
-    window.CURRENT_PAGE = 'users'; <!-- или 'courses' для admin-courses.php -->
+    window.CURRENT_PAGE = 'users';
 </script>
 <!-- Общие утилиты -->
 <script src="../js/common.js"></script>

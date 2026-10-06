@@ -18,8 +18,9 @@
 
 <!-- ===== НАВИГАЦИЯ ===== -->
 <nav class="navbar">
-    <a href="#" class="nav-brand">EduPlatform</a>
+    <a href="/" class="nav-brand">EduPlatform</a>
 
+    <!-- Десктопное меню -->
     <ul class="nav-links">
         <li><a id="nav-home" class="active" onclick="showView('home')">Главная</a></li>
         <li><a id="nav-calendar" onclick="showView('calendar')">Календарь</a></li>
@@ -31,14 +32,31 @@
         </li>
     </ul>
 
-    <!-- Блок авторизации: кнопка "Войти" ИЛИ меню пользователя -->
-    <div id="auth-area">
-        <!-- Показывается когда пользователь НЕ залогинен -->
-        <button class="btn-auth" id="btn-open-auth" onclick="toggleModal()">Войти</button>
+    <!-- Кнопка бургер-меню (видна только на мобильных) -->
+    <button class="burger-menu" id="burger-menu" onclick="toggleMobileMenu()" aria-label="Меню">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
 
-        <!-- Показывается когда пользователь залогинен (скрыто по умолчанию) -->
+    <!-- Мобильное меню (выпадающее) -->
+    <div class="mobile-menu" id="mobile-menu">
+        <ul class="mobile-nav-links">
+            <li><a onclick="showView('home'); toggleMobileMenu();">Главная</a></li>
+            <li><a onclick="showView('calendar'); toggleMobileMenu();">Календарь</a></li>
+            <li id="mobile-nav-admin-item" style="display:none;">
+                <a href="/pages/admin.php" class="admin-link">🛡️ Админ-панель</a>
+            </li>
+            <li id="mobile-nav-courses-item" style="display:none;">
+                <a href="/pages/admin-courses.php" class="admin-link">📚 Мои курсы</a>
+            </li>
+        </ul>
+    </div>
+
+    <div id="auth-area">
+        <button class="btn-auth" id="btn-open-auth" onclick="toggleModal()">Войти</button>
         <div class="user-menu" id="user-menu" style="display:none;">
-            <button class="user-avatar" id="user-avatar" onclick="toggleUserDropdown()" aria-label="Меню пользователя">U</button>
+            <button class="user-avatar" id="user-avatar" onclick="toggleUserDropdown()">U</button>
             <div class="user-dropdown" id="user-dropdown">
                 <div class="user-dropdown-header">
                     <div class="user-name" id="user-name">Пользователь</div>
