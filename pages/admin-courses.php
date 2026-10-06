@@ -169,11 +169,13 @@ $isAdmin = in_array($_SESSION['user_role'], [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
 
 <div id="toast-container" class="toast-container"></div>
 
-<!-- Передаём PHP-переменные в JS -->
 <script>
     window.IS_ADMIN = <?= $isAdmin ? 'true' : 'false' ?>;
-    window.CURRENT_PAGE = 'courses';
+    window.CURRENT_PAGE = 'courses'; <!-- или 'courses' для admin-courses.php -->
 </script>
+<!-- Общие утилиты -->
+<script src="../js/common.js"></script>
+<!-- Админские функции -->
 <script src="../js/admin.js"></script>
 </body>
 </html>

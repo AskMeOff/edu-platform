@@ -119,11 +119,13 @@ if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'] ?? '', ['ad
 
 <div id="toast-container" class="toast-container"></div>
 
-<!-- Передаём PHP-переменные в JS -->
 <script>
     window.IS_ADMIN = true;
-    window.CURRENT_PAGE = 'users';
+    window.CURRENT_PAGE = 'users'; <!-- или 'courses' для admin-courses.php -->
 </script>
+<!-- Общие утилиты -->
+<script src="../js/common.js"></script>
+<!-- Админские функции -->
 <script src="../js/admin.js"></script>
 </body>
 </html>

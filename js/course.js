@@ -1,0 +1,148 @@
+// ============================================================
+// СТРАНИЦА ДЕТАЛЬНОЙ ИНФОРМАЦИИ О КУРСЕ
+// ============================================================
+
+const COURSE_ID = window.COURSE_ID || 0;
+
+async function loadCourse() {
+    const container = document.getElementById('course-content');
+    if (!container) return;
+
+    try {
+        const res = await fetch(`/api/courses.php?id=${COURSE_ID}`, { credentials: 'include' });
+        const result = await res.json();
+
+        if (!result.success || !result.data.course) {
+            container.innerHTML = `
+                <div style="text-align:center;padding:80px 20px;">
+                    <div style="font-size:4rem;margin-bottom:16px;">😕</div>
+                    <h2>Курс не найден</h2>
+                    <p style="color:var(--text-secondary);margin:12px 0 24px;">Возможно, он был удалён или перемещён.</p>
+                    <a href="/" class="btn-submit" style="display:inline-block;width:auto;padding:12px 32px;text-decoration:none;">Вернуться на главную</a>
+                </div>
+            `;
+            return;
+        }
+
+        const c = result.data.course;
+        document.title = `${c.title} - EduPlatform`;
+
+        container.innerHTML = `
+            <div class="course-detail-layout">
+                <!-- Обложка -->
+                <div class="course-detail-image">
+                    <img src="${escapeHtml(c.image_url || 'https://via.placeholder.com/1200x600?text=No+Image')}" 
+                         alt="${escapeHtml(c.title)}"
+                         onerror="this.src='https://via.placeholder.com/1200x600?text=No+Image'">
+                    <span class="category-badge" style="top:24px;left:24px;font-size:0.85rem;padding:8px 16px;">
+                        ${escapeHtml(c.category)}
+                    </span>
+                </div>
+
+                <!-- Информация -->
+                <div class="course-detail-info">
+                    <h1 class="course-detail-title">${escapeHtml(c.title)}</h1>
+
+                    <!-- Метаданные -->
+                    <div class="course-detail-meta">
+                        ${c.teacher_name ? `
+                            <div class="meta-card">
+                                <div class="meta-icon">👤</div>
+                                <div>
+                                    <div class="meta-label">Преподаватель</div>
+                                    <div class="meta-value">${escapeHtml(c.teacher_name)}</div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${c.duration ? `
+                            <div class="meta-card">
+                                <div class="meta-icon">⏱</div>
+                                <div>
+                                    <div class="meta-label">Длительность</div>
+                                    <div class="meta-value">${escapeHtml(c.duration)}</div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${c.modules_count ? `
+                            <div class="meta-card">
+                                <div class="meta-icon">📖</div>
+                                <div>
+                                    <div class="meta-label">Модулей</div>
+                                    <div class="meta-value">${c.modules_count}</div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        ${c.event_date ? `
+                            <div class="meta-card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#bfdbfe;">
+                                <div class="meta-icon">📅</div>
+                                <div>
+                                    <div class="meta-label">Дата мероприятия</div>
+                                    <div class="meta-value" style="color:var(--primary);">
+                                        ${formatDateLong(c.event_date)}
+                                        ${c.event_time ? `<span style="margin-left:6px;font-size:0.85rem;color:var(--text-secondary);">⏰ ${escapeHtml(c.event_time)}</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Описание -->
+                    <div class="course-detail-section">
+                        <h2>О курсе</h2>
+                        <p class="course-detail-description">${escapeHtml(c.description).replace(/\n/g, '<br>')}</p>
+                    </div>
+
+                    <!-- Что вы узнаете -->
+                    <div class="course-detail-section">
+                        <h2>Что вы получите</h2>
+                        <ul class="course-benefits">
+                            <li>✅ Структурированные знания по теме</li>
+                            <li>✅ Практические задания и примеры</li>
+                            <li>✅ Поддержка преподавателя</li>
+                            <li>✅ Сертификат по окончании</li>
+                        </ul>
+                    </div>
+
+                    <!-- Кнопка записи -->
+                    <div class="course-detail-actions">
+                        <button class="btn-enroll" onclick="enrollCourse(${c.id})">
+                            ${c.status === 'published' ? '🎓 Записаться на курс' : '⏳ Курс скоро откроется'}
+                        </button>
+                        <a href="/" class="btn-secondary">Посмотреть другие курсы</a>
+                    </div>
+                </div>
+            </div>
+        `;
+    } catch (e) {
+        console.error(e);
+        container.innerHTML = `
+            <div style="text-align:center;padding:80px 20px;color:#ef4444;">
+                <div style="font-size:3rem;margin-bottom:16px;">⚠️</div>
+                <h2>Ошибка загрузки</h2>
+                <p style="margin:12px 0 24px;">Не удалось загрузить информацию о курсе.</p>
+                <a href="/" class="btn-submit" style="display:inline-block;width:auto;padding:12px 32px;text-decoration:none;">На главную</a>
+            </div>
+        `;
+    }
+}
+
+function enrollCourse(id) {
+    fetch('/api/check-auth.php', { credentials: 'include' })
+        .then(r => r.json())
+        .then(result => {
+            if (result.success && result.data.authenticated) {
+                showToast(' Спасибо!', 'Запись на курс скоро будет доступна.', 'success');
+            } else {
+                showToast('Требуется авторизация', 'Войдите, чтобы записаться на курс.', 'info');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 1500);
+            }
+        });
+}
+
+// Инициализация
+document.addEventListener('DOMContentLoaded', () => {
+    loadCourse();
+    checkAuth();
+});

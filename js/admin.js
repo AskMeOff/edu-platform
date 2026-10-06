@@ -1,6 +1,5 @@
 // ============================================================
-// ОБЩИЙ JS ДЛЯ АДМИН-ПАНЕЛЕЙ
-// Подключается на pages/admin.php и pages/admin-courses.php
+// АДМИН-ПАНЕЛИ (использует функции из common.js)
 // ============================================================
 
 // Глобальные переменные (передаются из PHP через window)
@@ -8,68 +7,7 @@
 // window.CURRENT_PAGE — 'users' | 'courses'
 
 // ============================================================
-// 1. ОБЩИЕ УТИЛИТЫ
-// ============================================================
-
-function formatEventDate(dateStr) {
-    if (!dateStr) return '';
-    const [y, m, d] = dateStr.split('-');
-    const monthNames = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-    return `${parseInt(d)} ${monthNames[parseInt(m) - 1]}`;
-}
-
-function escapeHtml(str) {
-    if (!str) return '';
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
-}
-
-function showToast(title, message, type = 'info') {
-    const container = document.getElementById('toast-container');
-    if (!container) return;
-    const icons = { success: '✓', error: '!', info: 'i' };
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.innerHTML = `
-        <div class="toast-icon">${icons[type] || 'i'}</div>
-        <div class="toast-body">
-            <div class="toast-title">${title}</div>
-            ${message ? `<div>${message}</div>` : ''}
-        </div>
-    `;
-    container.appendChild(toast);
-    setTimeout(() => {
-        toast.classList.add('hiding');
-        setTimeout(() => toast.remove(), 300);
-    }, 4000);
-}
-
-// Dropdown меню пользователя
-function toggleUserDropdown() {
-    const dd = document.getElementById('user-dropdown');
-    if (dd) dd.classList.toggle('open');
-}
-
-document.addEventListener('click', (e) => {
-    const menu = document.querySelector('.user-menu');
-    if (menu && !menu.contains(e.target)) {
-        const dd = document.getElementById('user-dropdown');
-        if (dd) dd.classList.remove('open');
-    }
-});
-
-async function logout() {
-    try {
-        await fetch('/api/logout.php', { method: 'POST', credentials: 'include' });
-    } catch (e) {
-        console.error(e);
-    }
-    window.location.href = '/';
-}
-
-// ============================================================
-// 2. УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ (для admin.php)
+// 1. УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ (для admin.php)
 // ============================================================
 
 let usersCurrentPage = 1;
@@ -78,7 +16,7 @@ let usersCurrentUserRole = '';
 
 async function loadUsers(page = 1, search = '') {
     const tbody = document.getElementById('users-tbody');
-    if (!tbody) return; // Не на странице пользователей
+    if (!tbody) return;
 
     try {
         const url = `/api/admin-users.php?page=${page}&per_page=20&search=${encodeURIComponent(search)}`;
@@ -156,7 +94,6 @@ function statusName(s) {
     return { active: 'Активен', blocked: 'Заблокирован', pending: 'Ожидает' }[s] || s;
 }
 
-// Модалка смены роли
 function openRoleModal(id, name, email, role, status) {
     const modal = document.getElementById('role-modal');
     if (!modal) return;
@@ -166,7 +103,6 @@ function openRoleModal(id, name, email, role, status) {
     document.getElementById('new-role').value = role;
     document.getElementById('new-status').value = status;
 
-    // Блокируем супер-админа для не-супер-админов
     const roleSelect = document.getElementById('new-role');
     Array.from(roleSelect.options).forEach(opt => {
         opt.disabled = (opt.value === 'super_admin' && usersCurrentUserRole !== 'super_admin');
@@ -217,15 +153,14 @@ async function handleRoleFormSubmit(e) {
 }
 
 // ============================================================
-// 3. УПРАВЛЕНИЕ КУРСАМИ (для admin-courses.php)
+// 2. УПРАВЛЕНИЕ КУРСАМИ (для admin-courses.php)
 // ============================================================
 
 let allCategories = [];
 
 async function loadCourses() {
     const grid = document.getElementById('courses-grid');
-    const btnAddCourses = document.getElementById('btn-add-course');
-    if (!grid) return; // Не на странице курсов
+    if (!grid) return;
 
     const search = document.getElementById('courses-search')?.value || '';
     const category = document.getElementById('courses-category')?.value || '';
@@ -235,7 +170,6 @@ async function loadCourses() {
     if (search) params.append('search', search);
     if (category) params.append('category', category);
     if (status) params.append('status', status);
-
 
     try {
         const res = await fetch(`/api/courses.php?${params}`, { credentials: 'include' });
@@ -280,7 +214,7 @@ function renderCourses(courses) {
                 <div class="card-image-wrapper">
                     <span class="category-badge">${escapeHtml(c.category)}</span>
                     ${window.IS_ADMIN ? statusBadge : myBadge}
-                    <img src="${escapeHtml(c.image_url || 'https://via.placeholder.com/800x400?text=No+Image')}" 
+                    <img src="${escapeHtml(c.image_url || 'https://via.placeholder.com/800x400?text=No+Image')}"
                          alt="${escapeHtml(c.title)}" class="card-image"
                          onerror="this.src='https://via.placeholder.com/800x400?text=No+Image'">
                 </div>
@@ -288,11 +222,11 @@ function renderCourses(courses) {
                     <h3 class="card-title">${escapeHtml(c.title)}</h3>
                     <p class="card-description">${escapeHtml(c.description)}</p>
                     <div class="card-meta">
-    ${c.event_date ? `<span class="meta-item" style="color:var(--primary);font-weight:600;">📅 ${formatEventDate(c.event_date)}${c.event_time ? ' ⏰ ' + c.event_time : ''}</span>` : ''}
-    ${c.duration ? `<span class="meta-item">⏱ ${escapeHtml(c.duration)}</span>` : ''}
-    ${c.modules_count ? `<span class="meta-item">📖 ${c.modules_count} мод.</span>` : ''}
-    ${c.teacher_name ? `<span class="meta-item">👤 ${escapeHtml(c.teacher_name)}</span>` : ''}
-</div>
+                        ${c.event_date ? `<span class="meta-item" style="color:var(--primary);font-weight:600;">📅 ${formatEventDate(c.event_date)}${c.event_time ? ' ⏰ ' + c.event_time : ''}</span>` : ''}
+                        ${c.duration ? `<span class="meta-item">⏱ ${escapeHtml(c.duration)}</span>` : ''}
+                        ${c.modules_count ? `<span class="meta-item">📖 ${c.modules_count} мод.</span>` : ''}
+                        ${c.teacher_name ? `<span class="meta-item">👤 ${escapeHtml(c.teacher_name)}</span>` : ''}
+                    </div>
                     ${canEdit || canDelete ? `
                     <div style="display:flex;gap:8px;margin-top:auto;">
                         ${canEdit ? `<button class="btn-small btn-edit" style="flex:1;" onclick='openCourseModal(${JSON.stringify(c).replace(/'/g, "&#39;")})'>Редактировать</button>` : ''}
@@ -357,11 +291,8 @@ function openCourseModal(course = null) {
         document.getElementById('course-duration').value = course.duration || '';
         document.getElementById('course-modules').value = course.modules_count || '';
         document.getElementById('course-teacher-name').value = course.teacher_name || '';
-
-        // ===== НОВОЕ: дата и время мероприятия =====
         document.getElementById('course-event-date').value = course.event_date || '';
         document.getElementById('course-event-time').value = course.event_time || '';
-
         if (window.IS_ADMIN) {
             document.getElementById('course-teacher-id').value = course.teacher_id || '';
             document.getElementById('course-status').value = course.status || 'draft';
@@ -470,13 +401,12 @@ async function deleteCourse(id) {
 }
 
 // ============================================================
-// 4. ИНИЦИАЛИЗАЦИЯ
+// 3. ИНИЦИАЛИЗАЦИЯ
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', () => {
     const page = window.CURRENT_PAGE;
 
-    // ===== Инициализация страницы пользователей =====
     if (page === 'users') {
         const searchInput = document.getElementById('admin-search');
         if (searchInput) {
@@ -495,7 +425,6 @@ document.addEventListener('DOMContentLoaded', () => {
         loadUsers();
     }
 
-    // ===== Инициализация страницы курсов =====
     if (page === 'courses') {
         const searchInput = document.getElementById('courses-search');
         if (searchInput) {
@@ -520,4 +449,3 @@ document.addEventListener('DOMContentLoaded', () => {
         loadCourses();
     }
 });
-

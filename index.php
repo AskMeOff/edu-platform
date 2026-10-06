@@ -195,6 +195,14 @@
 <!-- Контейнер для toast-уведомлений -->
 <div id="toast-container" class="toast-container"></div>
 
-<script src="js/scripts.js"></script>
+<!-- Общие утилиты -->
+<script src="js/common.js"></script>
+<!-- Модули главной -->
+<script src="js/ui.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/courses.js"></script>
+<!-- Точка входа -->
+<script src="js/app.js"></script>
 </body>
 </html>
