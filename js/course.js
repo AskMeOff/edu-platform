@@ -105,8 +105,10 @@ async function loadCourse() {
 
                     <!-- Кнопка записи -->
                     <div class="course-detail-actions">
-                        <button class="btn-enroll" onclick="enrollCourse(${c.id})">
-                            ${c.status === 'published' ? '🎓 Записаться на курс' : '⏳ Курс скоро откроется'}
+                        <button class="btn-enroll ${c.is_enrolled ? 'enrolled' : ''}" 
+                                onclick="enrollCourse(${c.id})" 
+                                ${c.is_enrolled ? 'disabled' : ''}>
+                            ${c.is_enrolled ? '✅ Вы записаны на курс' : (c.status === 'published' ? '🎓 Записаться на курс' : '⏳ Курс скоро откроется')}
                         </button>
                         <a href="/" class="btn-secondary">Посмотреть другие курсы</a>
                     </div>
@@ -126,19 +128,50 @@ async function loadCourse() {
     }
 }
 
-function enrollCourse(id) {
-    fetch('/api/check-auth.php', { credentials: 'include' })
-        .then(r => r.json())
-        .then(result => {
-            if (result.success && result.data.authenticated) {
-                showToast(' Спасибо!', 'Запись на курс скоро будет доступна.', 'success');
-            } else {
-                showToast('Требуется авторизация', 'Войдите, чтобы записаться на курс.', 'info');
-                setTimeout(() => {
-                    window.location.href = '/';
-                }, 1500);
-            }
+async function enrollCourse(id) {
+    const btn = document.querySelector('.btn-enroll');
+    if (!btn || btn.disabled) return;
+
+    // Сначала проверяем авторизацию
+    try {
+        const authRes = await fetch('/api/check-auth.php', { credentials: 'include' });
+        const authResult = await authRes.json();
+
+        if (!authResult.success || !authResult.data.authenticated) {
+            showToast('Требуется авторизация', 'Войдите, чтобы записаться на курс.', 'info');
+            setTimeout(() => { window.location.href = '/'; }, 1500);
+            return;
+        }
+
+        // Если авторизован — делаем запись
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Запись...';
+
+        const res = await fetch('/api/enroll.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ course_id: id })
         });
+        const result = await res.json();
+
+        if (result.success) {
+            showToast('Успешно!', result.message, 'success');
+            btn.innerHTML = '✅ Вы записаны на курс';
+            btn.classList.add('enrolled');
+            btn.disabled = true;
+        } else {
+            showToast('Внимание', result.message, 'error');
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    } catch (e) {
+        console.error(e);
+        showToast('Ошибка сети', 'Не удалось записаться на курс', 'error');
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+    }
 }
 
 // Инициализация

@@ -66,6 +66,14 @@ function handleGet($pdo, $id) {
 
         $course['is_mine'] = (isset($_SESSION['user_id']) && $course['teacher_id'] == $_SESSION['user_id']);
 
+        $course['is_enrolled'] = false;
+        if (isset($_SESSION['user_id'])) {
+            $enrollStmt = $pdo->prepare("SELECT id FROM enrollments WHERE user_id = ? AND course_id = ?");
+            $enrollStmt->execute([$_SESSION['user_id'], $id]);
+            $course['is_enrolled'] = (bool)$enrollStmt->fetch();
+        }
+
+
         sendResponse(true, ['course' => $course]);
     } else {
         // Список курсов

@@ -1343,3 +1343,20 @@ body {
         font-size: 1.5rem;
     }
 }
+
+/* Состояние кнопки "Записаться" после записи */
+.btn-enroll.enrolled {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    cursor: default;
+    opacity: 0.95;
+}
+
+.btn-enroll.enrolled:hover {
+    transform: none !important;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+}
+
+.btn-enroll:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}

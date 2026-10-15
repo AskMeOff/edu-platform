@@ -26,50 +26,14 @@ if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'] ?? '', ['ad
     <link rel="stylesheet" href="../css/styles.css">
 </head>
 <body>
-<nav class="navbar">
-    <a href="/" class="nav-brand">EduPlatform</a>
-
-    <!-- Десктопное меню -->
-    <ul class="nav-links">
-        <li><a href="/">← На сайт</a></li>
-        <li><a href="/pages/admin-courses.php">📚 Курсы</a></li>
-    </ul>
-
-    <!-- Кнопка бургер-меню -->
-    <button class="burger-menu" id="burger-menu" onclick="toggleMobileMenu()" aria-label="Меню">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
-
-    <!-- Мобильное меню -->
-    <div class="mobile-menu" id="mobile-menu">
-        <ul class="mobile-nav-links">
-            <li><a href="/" onclick="toggleMobileMenu();">← На сайт</a></li>
-            <li><a href="/pages/admin-courses.php" onclick="toggleMobileMenu();">📚 Курсы</a></li>
-        </ul>
-    </div>
-
-    <div id="auth-area">
-        <div class="user-menu">
-            <button class="user-avatar" onclick="toggleUserDropdown()"><?= mb_substr($_SESSION['user_name'], 0, 1) ?></button>
-            <div class="user-dropdown" id="user-dropdown">
-                <div class="user-dropdown-header">
-                    <div class="user-name"><?= htmlspecialchars($_SESSION['user_name']) ?></div>
-                    <div class="user-email"><?= htmlspecialchars($_SESSION['user_email']) ?></div>
-                    <div class="role-badge" style="margin-top:6px;display:inline-block;background:<?= ROLE_COLORS[$_SESSION['user_role']] ?>;color:white;padding:2px 8px;border-radius:12px;font-size:0.75rem;"><?= ROLE_NAMES[$_SESSION['user_role']] ?></div>
-                </div>
-                <button class="dropdown-item" onclick="logout()">Выйти</button>
-            </div>
-        </div>
-    </div>
-</nav>
+<?php include __DIR__ . '/../includes/nav.php'; ?>
 
 <div class="container">
     <div class="page-header">
         <h1>🛡️ Админ-панель</h1>
         <p>Управление пользователями и ролями</p>
     </div>
+
 
     <!-- Статистика -->
     <div class="admin-stats" id="admin-stats"></div>

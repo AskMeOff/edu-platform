@@ -7,6 +7,13 @@ document.addEventListener('DOMContentLoaded', () => {
     checkAuth();
     loadPublicCourses();
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const view = urlParams.get('view');
+
+    if (view === 'calendar' && typeof showView === 'function') {
+        showView('calendar');
+    }
+
     // Табы форм
     document.querySelectorAll('.auth-tab').forEach(tab => {
         tab.addEventListener('click', () => showAuthForm(tab.dataset.form));

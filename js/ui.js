@@ -9,6 +9,15 @@ function showView(viewName) {
     const navLink = document.getElementById(`nav-${viewName}`);
     if (navLink) navLink.classList.add('active');
     if (viewName === 'calendar') renderCalendar();
+    document.querySelectorAll('.nav-links a, .mobile-nav-links a').forEach(link => {
+        link.classList.remove('active');
+    });
+
+    if (viewName === 'home') {
+        document.querySelector('.nav-links a[href="/"]')?.classList.add('active');
+    } else if (viewName === 'calendar') {
+        document.querySelector('.nav-links a[href="/?view=calendar"]')?.classList.add('active');
+    }
 }
 
 function toggleModal() {

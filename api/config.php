@@ -14,7 +14,7 @@ const RESET_TOKEN_LIFETIME = 3600; // 1 час
 const SMTP_HOST = 'smtp.gmail.com';
 const SMTP_PORT = 587;
 const SMTP_USER = 'wladislaw10932@gmail.com'; // Твой email
-const SMTP_PASS = 'ewlx uipl kdnn nymb';     // 16-значный App Password (без пробелов!)
+const SMTP_PASS = 'uiaq wxom pisz tfyp';     // 16-значный App Password (без пробелов!)
 const SMTP_FROM_NAME = 'EduPlatform';
 
 
@@ -77,7 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // ===== PHPMAILER =====
 require_once __DIR__ . '/../vendor/PHPMailer/src/Exception.php';

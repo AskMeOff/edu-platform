@@ -1,7 +1,9 @@
 <?php
-// В будущем здесь можно подключать сессии и проверять авторизацию:
-// session_start();
-// $isAuthenticated = isset($_SESSION['user_id']);
+require_once __DIR__ . '/api/config.php';
+header('Content-Type: text/html; charset=utf-8');
+header_remove('Access-Control-Allow-Origin');
+header_remove('Access-Control-Allow-Methods');
+header_remove('Access-Control-Allow-Headers');
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -17,57 +19,7 @@
 <body>
 
 <!-- ===== НАВИГАЦИЯ ===== -->
-<nav class="navbar">
-    <a href="/" class="nav-brand">EduPlatform</a>
-
-    <!-- Десктопное меню -->
-    <ul class="nav-links">
-        <li><a id="nav-home" class="active" onclick="showView('home')">Главная</a></li>
-        <li><a id="nav-calendar" onclick="showView('calendar')">Календарь</a></li>
-        <li id="nav-admin-item" style="display:none;">
-            <a href="/pages/admin.php" class="admin-link">🛡️ Админ-панель</a>
-        </li>
-        <li id="nav-courses-item" style="display:none;">
-            <a href="/pages/admin-courses.php" class="admin-link">📚 Мои курсы</a>
-        </li>
-    </ul>
-
-    <!-- Кнопка бургер-меню (видна только на мобильных) -->
-    <button class="burger-menu" id="burger-menu" onclick="toggleMobileMenu()" aria-label="Меню">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
-
-    <!-- Мобильное меню (выпадающее) -->
-    <div class="mobile-menu" id="mobile-menu">
-        <ul class="mobile-nav-links">
-            <li><a onclick="showView('home'); toggleMobileMenu();">Главная</a></li>
-            <li><a onclick="showView('calendar'); toggleMobileMenu();">Календарь</a></li>
-            <li id="mobile-nav-admin-item" style="display:none;">
-                <a href="/pages/admin.php" class="admin-link">🛡️ Админ-панель</a>
-            </li>
-            <li id="mobile-nav-courses-item" style="display:none;">
-                <a href="/pages/admin-courses.php" class="admin-link">📚 Мои курсы</a>
-            </li>
-        </ul>
-    </div>
-
-    <div id="auth-area">
-        <button class="btn-auth" id="btn-open-auth" onclick="toggleModal()">Войти</button>
-        <div class="user-menu" id="user-menu" style="display:none;">
-            <button class="user-avatar" id="user-avatar" onclick="toggleUserDropdown()">U</button>
-            <div class="user-dropdown" id="user-dropdown">
-                <div class="user-dropdown-header">
-                    <div class="user-name" id="user-name">Пользователь</div>
-                    <div class="user-email" id="user-email">user@mail.com</div>
-                    <div id="user-role-badge" style="margin-top:6px;"></div>
-                </div>
-                <button class="dropdown-item" onclick="logout()">Выйти</button>
-            </div>
-        </div>
-    </div>
-</nav>
+<?php include __DIR__ . '/includes/nav.php'; ?>
 
 <div class="container">
 
