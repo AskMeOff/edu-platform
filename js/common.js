@@ -47,6 +47,7 @@ async function logout() {
         toggleUserDropdown(true);
     }
     showToast('Вы вышли', 'До скорой встречи!', 'info');
+    setTimeout(() => { window.location.href = '/'; }, 800);
 }
 
 function toggleUserDropdown(forceClose = false) {

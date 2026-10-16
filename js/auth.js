@@ -29,6 +29,7 @@ async function handleLogin(e) {
             toggleModal();
             showToast('Добро пожаловать!', `Рады видеть, ${result.data.user.name.split(' ')[0]}`, 'success');
             e.target.reset();
+            setTimeout(() => { window.location.reload(); }, 800);
         } else {
             if (result.error && result.error.credentials) {
                 setFieldError('login-password', result.error.credentials);
@@ -79,6 +80,7 @@ async function handleRegister(e) {
             e.target.reset();
             const strengthBar = document.querySelector('#password-strength .strength-bar');
             if (strengthBar) strengthBar.classList.remove('weak', 'medium', 'strong');
+            setTimeout(() => { window.location.href = '/'; }, 800);
         } else {
             if (result.error && typeof result.error === 'object') {
                 Object.keys(result.error).forEach(field => {
