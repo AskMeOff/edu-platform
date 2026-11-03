@@ -24,6 +24,10 @@ if (!$user || !password_verify($password, $user['password_hash'])) {
     sendResponse(false, [], ['credentials' => 'Неверный email или пароль'], 401);
 }
 
+if ($user['status'] === 'pending') {
+    sendResponse(false, [], ['credentials' => 'Ваш аккаунт ожидает одобрения. Обратитесь к администратору.'], 403);
+}
+
 if ($user['status'] === 'blocked') {
     sendResponse(false, [], ['credentials' => 'Ваш аккаунт заблокирован. Обратитесь к администратору.'], 403);
 }

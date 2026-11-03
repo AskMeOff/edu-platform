@@ -21,6 +21,12 @@ header_remove('Access-Control-Allow-Headers');
 <!-- ===== НАВИГАЦИЯ ===== -->
 <?php include __DIR__ . '/includes/nav.php'; ?>
 
+<div class="marquee-wrapper">
+    <div class="marquee-text">
+        Добро пожаловать на образовательную платформу «Название платформы»! Здесь вы найдете актуальные курсы, расписание и полезные материалы.
+    </div>
+</div>
+
 <div class="container">
 
     <!-- ===== ГЛАВНАЯ: КУРСЫ ===== -->

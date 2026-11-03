@@ -45,10 +45,10 @@ try {
 }
 
 // Вход
-$_SESSION['user_id'] = $userId;
-$_SESSION['user_name'] = $name;
-$_SESSION['user_email'] = $email;
-$_SESSION['user_role'] = $role;
+//$_SESSION['user_id'] = $userId;
+//$_SESSION['user_name'] = $name;
+//$_SESSION['user_email'] = $email;
+//$_SESSION['user_role'] = $role;
 
 sendResponse(true, [
     'user' => [

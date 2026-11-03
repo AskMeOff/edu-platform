@@ -1360,3 +1360,34 @@ body {
     opacity: 0.7;
     cursor: not-allowed;
 }
+
+/* Контейнер бегущей строки */
+.marquee-wrapper {
+    width: 100%;
+    overflow: hidden; /* Обрезает текст, выходящий за пределы */
+    background-color: #f0f4f8; /* Цвет фона (можно изменить на свой) */
+    border-bottom: 1px solid #e2e8f0; /* Тонкая линия снизу */
+    padding: 10px 0;
+    box-sizing: border-box;
+}
+
+/* Сам текст */
+.marquee-text {
+    display: inline-block;
+    white-space: nowrap; /* Запрещает перенос текста на новую строку */
+    animation: marquee-scroll 15s linear infinite; /* 15s - время прохождения */
+    font-size: 16px;
+    color: #2d3748; /* Цвет текста */
+    font-weight: 500;
+    padding-left: 100%; /* Начинаем движение за правой границей экрана */
+}
+
+/* Анимация движения */
+@keyframes marquee-scroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-100%); /* Двигаем влево на всю ширину текста */
+    }
+}
