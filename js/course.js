@@ -25,7 +25,7 @@ async function loadCourse() {
         }
 
         const c = result.data.course;
-        document.title = `${c.title} - EduPlatform`;
+        document.title = `${c.title} - EduFormed`;
 
         container.innerHTML = `
             <div class="course-detail-layout">

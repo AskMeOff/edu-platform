@@ -30,7 +30,7 @@ $isUsers = ($currentFile === 'admin.php'); // Только точное совп
 ?>
 
 <nav class="navbar">
-    <a href="/" class="nav-brand">EduPlatform</a>
+    <a href="/" class="nav-brand">EduFormed</a>
 
     <ul class="nav-links">
         <li><a href="/" class="<?= $isHome ? 'active' : '' ?>">Главная</a></li>

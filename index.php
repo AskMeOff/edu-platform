@@ -10,7 +10,7 @@ header_remove('Access-Control-Allow-Headers');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EduPlatform — Образовательная платформа</title>
+    <title>EduFormed — Образовательная платформа</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@ header_remove('Access-Control-Allow-Headers');
 
 <div class="marquee-wrapper">
     <div class="marquee-text">
-        Добро пожаловать на образовательную платформу «Название платформы»! Здесь вы найдете актуальные курсы, расписание и полезные материалы.
+        Добро пожаловать на образовательную платформу «EduFormed»! Здесь вы найдете актуальные курсы, расписание и полезные материалы.
     </div>
 </div>
 
@@ -74,7 +74,8 @@ header_remove('Access-Control-Allow-Headers');
 </div>
 
 <!-- ===== МОДАЛЬНОЕ ОКНО АВТОРИЗАЦИИ ===== -->
-<div id="auth-modal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+<!--onclick="closeModalOnOverlay(event)"-->
+<div id="auth-modal" class="modal-overlay" >
     <div class="modal auth-modal-wide">
         <div class="modal-header">
             <h2 id="auth-title">Вход в систему</h2>

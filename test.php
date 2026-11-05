@@ -8,7 +8,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мой профиль - EduPlatform</title>
+    <title>Мой профиль - EduFormed</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
 <body>
 <!-- Навигация -->
 <nav class="navbar">
-    <a href="/" class="nav-brand">EduPlatform</a>
+    <a href="/" class="nav-brand">EduFormed</a>
     <ul class="nav-links">
         <li><a href="/">Главная</a></li>
     </ul>
