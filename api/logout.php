@@ -1,6 +1,11 @@
 <?php
 
 require_once 'config.php';
+require_once __DIR__ . '/user-actions-helper.php';
+
+if (isset($_SESSION['user_id'])) {
+    logUserAction($pdo, $_SESSION['user_id'], 'logout');
+}
 
 // Очистка сессии
 $_SESSION = [];

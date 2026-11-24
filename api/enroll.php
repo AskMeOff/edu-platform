@@ -1,6 +1,7 @@
 <?php
 // api/enroll.php
 require_once 'config.php';
+require_once __DIR__ . '/user-actions-helper.php';
 header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -38,6 +39,7 @@ try {
     // Создаем запись
     $stmt = $pdo->prepare("INSERT INTO enrollments (user_id, course_id, status) VALUES (?, ?, 'active')");
     $stmt->execute([$user_id, $course_id]);
+    logUserAction($pdo, $user_id, 'course_enroll');
 
     echo json_encode(['success' => true, 'message' => 'Вы успешно записаны на курс']);
 } catch (PDOException $e) {

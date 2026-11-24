@@ -99,6 +99,35 @@ if (!isset($_SESSION['user_id']) || !in_array($_SESSION['user_role'] ?? '', ['ad
     </div>
 </div>
 
+<div id="actions-modal" class="modal-overlay" onclick="closeActionsModalOnOverlay(event)">
+    <div class="modal modal-wide">
+        <div class="modal-header">
+            <h2>История действий</h2>
+            <button class="modal-close" onclick="closeActionsModal()">×</button>
+        </div>
+        <div id="actions-user-info" class="actions-user-info"></div>
+        <div class="actions-toolbar">
+            <select id="actions-type-filter" class="admin-select">
+                <option value="">Все действия</option>
+            </select>
+            <span id="actions-total" class="actions-total"></span>
+        </div>
+        <div class="admin-table-wrapper">
+            <table class="admin-table">
+                <thead>
+                <tr>
+                    <th>Действие</th>
+                    <th>Дата</th>
+                    <th>Время</th>
+                </tr>
+                </thead>
+                <tbody id="actions-tbody"></tbody>
+            </table>
+        </div>
+        <div class="admin-pagination" id="actions-pagination"></div>
+    </div>
+</div>
+
 <div id="toast-container" class="toast-container"></div>
 
 <script>

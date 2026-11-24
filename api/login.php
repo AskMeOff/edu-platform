@@ -1,5 +1,6 @@
 <?php
 require_once 'config.php';
+require_once __DIR__ . '/user-actions-helper.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse(false, [], 'Метод не разрешён', 405);
@@ -42,6 +43,8 @@ if ($remember) {
     $lifetime = 30 * 24 * 60 * 60;
     setcookie(session_name(), session_id(), time() + $lifetime, '/');
 }
+
+logUserAction($pdo, $user['id'], 'login');
 
 sendResponse(true, [
     'user' => [

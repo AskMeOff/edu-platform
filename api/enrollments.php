@@ -1,5 +1,6 @@
 <?php
 require_once 'config.php';
+require_once __DIR__ . '/user-actions-helper.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -85,6 +86,8 @@ function handleUpdate($pdo) {
 
     $stmt = $pdo->prepare("UPDATE enrollments SET status = ? WHERE id = ?");
     $stmt->execute([$status, $id]);
+
+    logUserAction($pdo, $_SESSION['user_id'], 'enrollment_update');
 
     sendResponse(true, ['message' => 'Статус обновлён']);
 }

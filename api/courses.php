@@ -1,5 +1,6 @@
 <?php
 require_once 'config.php';
+require_once __DIR__ . '/user-actions-helper.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $id = isset($_GET['id']) ? (int)$_GET['id'] : null;
@@ -207,6 +208,7 @@ function handleCreate($pdo) {
             $eventDate, $eventTime ?: null
         ]);
         $courseId = $pdo->lastInsertId();
+        logUserAction($pdo, $_SESSION['user_id'], 'course_create');
 
         sendResponse(true, ['id' => $courseId, 'message' => 'Курс создан'], null, 201);
     } catch (PDOException $e) {
@@ -307,6 +309,7 @@ function handleUpdate($pdo, $id) {
             $duration ?: null, $modulesCount, $teacherName ?: null,
             $teacherId, $status, $eventDate, $eventTime ?: null, $id
         ]);
+        logUserAction($pdo, $_SESSION['user_id'], 'course_update');
 
         sendResponse(true, ['message' => 'Курс обновлён']);
     } catch (PDOException $e) {
@@ -328,6 +331,7 @@ function handleDelete($pdo, $id) {
     $stmt = $pdo->prepare("DELETE FROM courses WHERE id = ?");
     try {
         $stmt->execute([$id]);
+        logUserAction($pdo, $_SESSION['user_id'], 'course_delete');
         sendResponse(true, ['message' => 'Курс удалён']);
     } catch (PDOException $e) {
         sendResponse(false, [], 'Ошибка при удалении курса', 500);

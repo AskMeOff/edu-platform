@@ -1,6 +1,7 @@
 <?php
 
 require_once 'config.php';
+require_once __DIR__ . '/user-actions-helper.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse(false, [], 'Метод не разрешён', 405);
@@ -56,6 +57,8 @@ $stmt->execute([$passwordHash, $resetRecord['user_id']]);
 // Пометка токена как использованного
 $stmt = $pdo->prepare("UPDATE password_resets SET used = TRUE WHERE id = ?");
 $stmt->execute([$resetRecord['id']]);
+
+logUserAction($pdo, $resetRecord['user_id'], 'password_reset');
 
 sendResponse(true, [
     'message' => 'Пароль успешно изменён'

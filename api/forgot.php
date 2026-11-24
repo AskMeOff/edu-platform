@@ -1,6 +1,7 @@
 <?php
 
 require_once 'config.php';
+require_once __DIR__ . '/user-actions-helper.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse(false, [], 'Метод не разрешён', 405);
@@ -34,6 +35,8 @@ $stmt->execute([$user['id']]);
 // Создание нового токена
 $stmt = $pdo->prepare("INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, ?)");
 $stmt->execute([$user['id'], $token, $expiresAt]);
+
+logUserAction($pdo, $user['id'], 'password_reset_request');
 
 // Отправка email
 $emailSent = sendResetEmail($email, $token);

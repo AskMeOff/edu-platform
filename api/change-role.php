@@ -1,5 +1,6 @@
 <?php
 require_once 'config.php';
+require_once __DIR__ . '/user-actions-helper.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse(false, [], 'Метод не разрешён', 405);
@@ -71,6 +72,8 @@ $params[] = $targetUserId;
 $sql = "UPDATE users SET " . implode(', ', $updates) . " WHERE id = ?";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
+
+logUserAction($pdo, $_SESSION['user_id'], 'user_update');
 
 sendResponse(true, ['message' => 'Данные пользователя обновлены']);
 ?>

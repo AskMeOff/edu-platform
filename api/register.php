@@ -1,5 +1,6 @@
 <?php
 require_once 'config.php';
+require_once __DIR__ . '/user-actions-helper.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse(false, [], 'Метод не разрешён', 405);
@@ -40,6 +41,7 @@ $stmt = $pdo->prepare("INSERT INTO users (name, email, password_hash, role) VALU
 try {
     $stmt->execute([$name, $email, $passwordHash, $role]);
     $userId = $pdo->lastInsertId();
+    logUserAction($pdo, $userId, 'register');
 } catch (PDOException $e) {
     sendResponse(false, [], 'Ошибка при создании аккаунта', 500);
 }

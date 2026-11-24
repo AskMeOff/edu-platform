@@ -13,6 +13,10 @@
 let usersCurrentPage = 1;
 let usersCurrentSearch = '';
 let usersCurrentUserRole = '';
+let usersById = {};
+let actionsCurrentUserId = null;
+let actionsCurrentPage = 1;
+let actionsCurrentType = '';
 
 async function loadUsers(page = 1, search = '') {
     const tbody = document.getElementById('users-tbody');
@@ -43,6 +47,11 @@ function renderUsers(users) {
     const tbody = document.getElementById('users-tbody');
     if (!tbody) return;
 
+    usersById = {};
+    users.forEach(u => {
+        usersById[u.id] = u;
+    });
+
     if (users.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-secondary);">Пользователи не найдены</td></tr>';
         return;
@@ -59,9 +68,12 @@ function renderUsers(users) {
                 <td><span class="status-badge status-${u.status}">${statusName(u.status)}</span></td>
                 <td>${date}</td>
                 <td>
-                    ${canEdit
+                    <div class="admin-actions-cell">
+                        ${canEdit
             ? `<button class="btn-small btn-edit" onclick="openRoleModal(${u.id}, '${escapeHtml(u.name)}', '${escapeHtml(u.email)}', '${u.role}', '${u.status}')">Изменить</button>`
-            : '<span style="color:var(--text-secondary);font-size:0.85rem;">—</span>'}
+            : ''}
+                        <button class="btn-small btn-history" onclick="openActionsModal(${u.id})">История</button>
+                    </div>
                 </td>
             </tr>
         `;
@@ -150,6 +162,143 @@ async function handleRoleFormSubmit(e) {
     } catch (err) {
         showToast('Ошибка', 'Не удалось подключиться', 'error');
     }
+}
+
+function openActionsModal(userId) {
+    const modal = document.getElementById('actions-modal');
+    if (!modal) return;
+
+    const user = usersById[userId];
+    const infoEl = document.getElementById('actions-user-info');
+    if (infoEl) {
+        infoEl.innerHTML = user
+            ? `<strong>${escapeHtml(user.name)}</strong><br><small>${escapeHtml(user.email)}</small>`
+            : `<strong>Пользователь #${userId}</strong>`;
+    }
+
+    const filterEl = document.getElementById('actions-type-filter');
+    if (filterEl) filterEl.value = '';
+
+    actionsCurrentUserId = userId;
+    actionsCurrentPage = 1;
+    actionsCurrentType = '';
+
+    modal.style.display = 'flex';
+    setTimeout(() => modal.classList.add('open'), 10);
+
+    loadUserActions(userId, 1, '');
+}
+
+function closeActionsModal() {
+    const m = document.getElementById('actions-modal');
+    if (!m) return;
+    m.classList.remove('open');
+    setTimeout(() => m.style.display = 'none', 300);
+}
+
+function closeActionsModalOnOverlay(e) {
+    if (e.target === e.currentTarget) closeActionsModal();
+}
+
+async function loadUserActions(userId, page = 1, actionType = '') {
+    const tbody = document.getElementById('actions-tbody');
+    const paginationEl = document.getElementById('actions-pagination');
+    const totalEl = document.getElementById('actions-total');
+    if (!tbody || !userId) return;
+
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:30px;color:var(--text-secondary);">Загрузка...</td></tr>';
+    if (paginationEl) paginationEl.innerHTML = '';
+
+    try {
+        const params = new URLSearchParams({
+            user_id: String(userId),
+            page: String(page),
+            per_page: '15'
+        });
+        if (actionType) params.append('action_type', actionType);
+
+        const res = await fetch(`/api/user-actions.php?${params.toString()}`, { credentials: 'include' });
+        const result = await res.json();
+
+        if (!result.success) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:30px;color:#ef4444;">Не удалось загрузить историю</td></tr>';
+            showToast('Ошибка', result.error || 'Не удалось загрузить историю', 'error');
+            return;
+        }
+
+        actionsCurrentUserId = userId;
+        actionsCurrentPage = page;
+        actionsCurrentType = actionType;
+
+        if (result.data.user) {
+            const infoEl = document.getElementById('actions-user-info');
+            if (infoEl) {
+                infoEl.innerHTML = `<strong>${escapeHtml(result.data.user.name)}</strong><br><small>${escapeHtml(result.data.user.email)}</small>`;
+            }
+        }
+
+        updateActionTypesFilter(result.data.action_types || {}, actionType);
+
+        if (totalEl) {
+            totalEl.textContent = `Всего: ${result.data.pagination.total}`;
+        }
+
+        renderUserActions(result.data.actions || []);
+        renderActionsPagination(result.data.pagination);
+    } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:30px;color:#ef4444;">Ошибка загрузки</td></tr>';
+        showToast('Ошибка', 'Не удалось загрузить историю действий', 'error');
+    }
+}
+
+function updateActionTypesFilter(actionTypes, selectedType) {
+    const select = document.getElementById('actions-type-filter');
+    if (!select) return;
+
+    select.innerHTML = '<option value="">Все действия</option>' +
+        Object.entries(actionTypes)
+            .map(([key, label]) => `<option value="${escapeHtml(key)}" ${key === selectedType ? 'selected' : ''}>${escapeHtml(label)}</option>`)
+            .join('');
+}
+
+function formatActionDate(dateStr) {
+    if (!dateStr) return '—';
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+}
+
+function renderUserActions(actions) {
+    const tbody = document.getElementById('actions-tbody');
+    if (!tbody) return;
+
+    if (actions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:30px;color:var(--text-secondary);">Действия не найдены</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = actions.map(a => `
+        <tr>
+            <td>${escapeHtml(a.action_label || a.action_type)}</td>
+            <td>${escapeHtml(formatActionDate(a.action_date))}</td>
+            <td>${escapeHtml(a.action_time || '—')}</td>
+        </tr>
+    `).join('');
+}
+
+function renderActionsPagination(p) {
+    const cont = document.getElementById('actions-pagination');
+    if (!cont) return;
+    if (!p || p.pages <= 1) {
+        cont.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    for (let i = 1; i <= p.pages; i++) {
+        html += `<button class="page-btn ${i === p.page ? 'active' : ''}" onclick="loadUserActions(${actionsCurrentUserId}, ${i}, actionsCurrentType)">${i}</button>`;
+    }
+    cont.innerHTML = html;
 }
 
 // ============================================================
@@ -420,6 +569,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const roleForm = document.getElementById('role-form');
         if (roleForm) {
             roleForm.addEventListener('submit', handleRoleFormSubmit);
+        }
+
+        const actionsTypeFilter = document.getElementById('actions-type-filter');
+        if (actionsTypeFilter) {
+            actionsTypeFilter.addEventListener('change', (e) => {
+                if (actionsCurrentUserId) {
+                    loadUserActions(actionsCurrentUserId, 1, e.target.value);
+                }
+            });
         }
 
         loadUsers();
