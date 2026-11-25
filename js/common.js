@@ -78,3 +78,4 @@ function toggleMobileMenu() {
     burger.classList.toggle('active');
     mobileMenu.classList.toggle('open');
 }
+

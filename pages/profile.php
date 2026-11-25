@@ -1,0 +1,245 @@
+<?php
+require_once __DIR__ . '/../api/config.php';
+
+header('Content-Type: text/html; charset=utf-8');
+
+if (!isset($_SESSION['user_id'])) {
+    header('Location: /index.php');
+    exit;
+}
+
+$user_id = (int)$_SESSION['user_id'];
+
+// Получаем данные пользователя
+$stmt = $pdo->prepare("SELECT name, email, role FROM users WHERE id = ?");
+$stmt->execute([$user_id]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if (!$user) {
+    session_destroy();
+    header('Location: /index.php');
+    exit;
+}
+?>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль - EduPlatform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/profile.css">
+</head>
+<body>
+
+<?php include __DIR__ . '/../includes/nav.php'; ?>
+
+<main class="profile-container">
+    <!-- Шапка профиля -->
+    <div class="profile-header">
+        <div class="profile-avatar"><?= strtoupper(mb_substr($user['name'] ?? 'U', 0, 1, 'UTF-8')) ?></div>
+        <div class="profile-user-info">
+            <h1><?= htmlspecialchars($user['name'] ?? 'Пользователь', ENT_QUOTES, 'UTF-8') ?></h1>
+            <p class="email"><?= htmlspecialchars($user['email'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
+            <span class="profile-badge"><?= htmlspecialchars($user['role'] ?? 'student', ENT_QUOTES, 'UTF-8') ?></span>
+        </div>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="profile-tabs">
+        <div class="profile-tab-buttons">
+            <button class="profile-tab-btn active" data-tab="account">
+                Аккаунт
+            </button>
+            <?php if ($user['role'] === 'student') { ?>
+            <button class="profile-tab-btn" data-tab="personal">
+                Персональные данные
+            </button>
+            <?php } ?>
+        </div>
+
+        <!-- Вкладка 1: Аккаунт -->
+        <div class="profile-tab-content active" id="account">
+            <div class="profile-section-card">
+                <h3>Информация об аккаунте</h3>
+                <div class="info-row">
+                    <div class="info-label">Email</div>
+                    <div class="info-value"><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Роль</div>
+                    <div class="info-value">
+                        <span class="role-badge" style="background: <?= $user['role'] === 'super_admin' ? '#ef4444' : ($user['role'] === 'admin' ? '#f59e0b' : '#2563eb') ?>">
+                            <?= htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <h3>Смена пароля</h3>
+                <form id="passwordForm" class="profile-form">
+                    <div class="form-group">
+                        <label for="current_password">Текущий пароль</label>
+                        <input type="password" id="current_password" name="current_password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_password">Новый пароль</label>
+                        <input type="password" id="new_password" name="new_password" minlength="6" required>
+                        <small class="form-hint">Минимум 6 символов</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm_password">Подтверждение пароля</label>
+                        <input type="password" id="confirm_password" name="confirm_password" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Изменить пароль</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Вкладка 2: Персональные данные -->
+        <div class="profile-tab-content" id="personal">
+            <div class="profile-section-card">
+                <h3>Анкета пользователя</h3>
+                <form id="profileForm" class="profile-form">
+                    <div class="form-group">
+                        <label for="full_name">ФИО полностью</label>
+                        <input type="text" id="full_name" name="full_name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="citizenship">Гражданство</label>
+                        <select id="citizenship" name="citizenship" required>
+                            <option value="">Выберите гражданство</option>
+                            <option value="Россия">Россия</option>
+                            <option value="Беларусь">Беларусь</option>
+                            <option value="Украина">Украина</option>
+                            <option value="Казахстан">Казахстан</option>
+                            <option value="Узбекистан">Узбекистан</option>
+                            <option value="Кыргызстан">Кыргызстан</option>
+                            <option value="Таджикистан">Таджикистан</option>
+                            <option value="Туркменистан">Туркменистан</option>
+                            <option value="Армения">Армения</option>
+                            <option value="Азербайджан">Азербайджан</option>
+                            <option value="Молдова">Молдова</option>
+                            <option value="Грузия">Грузия</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passport_number">Номер паспорта</label>
+                        <input type="text" id="passport_number" name="passport_number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="diploma_number">Номер диплома</label>
+                        <input type="text" id="diploma_number" name="diploma_number">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="diploma_date">Дата выдачи диплома</label>
+                        <input type="date" id="diploma_date" name="diploma_date">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="is_foreign" name="is_foreign">
+                            Я являюсь иностранным гражданином
+                        </label>
+                    </div>
+
+                    <!-- Скрытая группа для иностранных граждан -->
+                    <div class="form-group" id="passportTranslationGroup" style="display: none;">
+                        <label>Перевод паспорта</label>
+                        <div class="file-upload">
+                            <input type="file" id="passport_translation" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="passport_translation_preview" class="file-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Заявление на обучение</label>
+                        <div class="file-upload">
+                            <input type="file" id="application_study" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="application_study_preview" class="file-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Согласие на обработку персональных данных</label>
+                        <div class="file-upload">
+                            <input type="file" id="application_consent" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="application_consent_preview" class="file-preview"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Сохранить данные</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="/js/common.js"></script>
+<script src="/js/profile.js"></script>
+
+<script>
+    // Переключение вкладок
+    document.querySelectorAll('.profile-tab-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            document.querySelectorAll('.profile-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.profile-tab-content').forEach(c => c.classList.remove('active'));
+            button.classList.add('active');
+            document.getElementById(button.dataset.tab).classList.add('active');
+        });
+    });
+
+    // Загрузка данных профиля при открытии страницы
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const response = await fetch('/api/user-profile.php?action=get');
+            const result = await response.json();
+
+            if (result.success && result.data) {
+                const data = result.data;
+                document.getElementById('full_name').value = data.full_name || '';
+                document.getElementById('citizenship').value = data.citizenship || '';
+                document.getElementById('passport_number').value = data.passport_number || '';
+                document.getElementById('diploma_number').value = data.diploma_number || '';
+                document.getElementById('diploma_date').value = data.diploma_date || '';
+
+                const isForeign = Boolean(data.is_foreign);
+                document.getElementById('is_foreign').checked = isForeign;
+                document.getElementById('passportTranslationGroup').style.display = isForeign ? 'block' : 'none';
+
+                // Отображение загруженных файлов
+                if (data.passport_translation_file) {
+                    document.getElementById('passport_translation_preview').innerHTML =
+                        `<a href="${data.passport_translation_file}" target="_blank" class="document-link">📄 Текущий файл</a>
+                         <button type="button" class="btn-delete-file" data-type="passport_translation">Удалить</button>`;
+                }
+                if (data.application_study_file) {
+                    document.getElementById('application_study_preview').innerHTML =
+                        `<a href="${data.application_study_file}" target="_blank" class="document-link">📄 Текущий файл</a>
+                         <button type="button" class="btn-delete-file" data-type="application_study">Удалить</button>`;
+                }
+                if (data.application_consent_file) {
+                    document.getElementById('application_consent_preview').innerHTML =
+                        `<a href="${data.application_consent_file}" target="_blank" class="document-link">📄 Текущий файл</a>
+                         <button type="button" class="btn-delete-file" data-type="application_consent">Удалить</button>`;
+                }
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки данных профиля:', error);
+        }
+    });
+</script>
+
+</body>
+</html>

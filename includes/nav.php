@@ -23,7 +23,8 @@ $requestUri = $_SERVER['REQUEST_URI'];
 
 $isHome = ($currentFile === 'index.php' && strpos($requestUri, 'view=calendar') === false);
 $isCalendar = (strpos($requestUri, 'view=calendar') !== false);
-$isProfile = ($currentFile === 'user-profile.php');
+$isProfile = ($currentFile === 'profile.php');
+$isProgress = ($currentFile === 'user-progress.php');
 $isMyCourses = ($currentFile === 'admin-courses.php');
 $isEnrollments = ($currentFile === 'admin-enrollments.php');
 $isUsers = ($currentFile === 'admin.php'); // Только точное совпадение с admin.php

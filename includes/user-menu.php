@@ -40,8 +40,11 @@ $loginAction = $loginAction ?? 'toggleModal()';
             </div>
 
             <!-- Кнопка профиля доступна всем авторизованным -->
-            <button class="dropdown-item" onclick="window.location.href='/pages/user-profile.php'">
-                👤 Мой профиль
+            <button class="dropdown-item" onclick="window.location.href='/pages/profile.php'">
+                👤 Профиль
+            </button>
+            <button class="dropdown-item" onclick="window.location.href='/pages/user-progress.php'">
+                📈 Прогресс
             </button>
             <button class="dropdown-item" onclick="logout()">
                 Выйти
