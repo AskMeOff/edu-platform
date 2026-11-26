@@ -153,7 +153,7 @@ if (!$user) {
                     </div>
 
                     <div class="form-group">
-                        <label for="request">Заявка</label>
+                        <label><a href="/documents/<?= rawurlencode('Приложение_1_Заявка.docx') ?>" class="document-template-link" download>Заявка</a></label>
                         <div class="file-upload">
                             <input type="file" id="request" accept=".pdf,.jpg,.jpeg,.png">
                             <div id="request_preview" class="file-preview"></div>
@@ -161,7 +161,7 @@ if (!$user) {
                     </div>
 
                     <div class="form-group">
-                        <label for="application_study">Заявление на обучение</label>
+                        <label><a href="/documents/<?= rawurlencode('Приложение_2_Заявление.docx') ?>" class="document-template-link" download>Заявление на обучение</a></label>
                         <div class="file-upload">
                             <input type="file" id="application_study" accept=".pdf,.jpg,.jpeg,.png">
                             <div id="application_study_preview" class="file-preview"></div>
@@ -178,7 +178,7 @@ if (!$user) {
                     </div>
 
                     <div class="form-group">
-                        <label for="certificate_application">Заявление о выдаче документа об обучении</label>
+                        <label><a href="/documents/<?= rawurlencode('Приложение_3_Заявка_на_выдачудокумента.docx') ?>" class="document-template-link" download>Заявление о выдаче документа об обучении</a></label>
                         <div class="file-upload">
                             <input type="file" id="certificate_application" accept=".pdf,.jpg,.jpeg,.png">
                             <div id="certificate_application_preview" class="file-preview"></div>
@@ -186,7 +186,7 @@ if (!$user) {
                     </div>
 
                     <div class="form-group">
-                        <label for="contract">Договор об оказании платных образовательных услуг</label>
+                        <label>Договор об оказании платных образовательных услуг (<a href="/documents/<?= rawurlencode('Приложение_4_2_х_новый_договор_платные_услуги.docx') ?>" class="document-template-link" download>двухсторонний</a> / <a href="/documents/<?= rawurlencode('Приложени_5_3-х_сторонний_договор.docx') ?>" class="document-template-link" download>трёхсторонний</a>)</label>
                         <div class="file-upload">
                             <input type="file" id="contract" accept=".pdf,.jpg,.jpeg,.png">
                             <div id="contract_preview" class="file-preview"></div>

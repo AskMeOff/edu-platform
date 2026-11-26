@@ -328,6 +328,13 @@
 .document-link:hover {
     text-decoration: underline;
 }
+.document-template-link {
+    color: var(--primary);
+    text-decoration: underline;
+}
+.document-template-link:hover {
+    color: var(--primary-hover);
+}
 .btn-delete-file {
     background: #ef4444;
     color: white;
