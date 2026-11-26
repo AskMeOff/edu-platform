@@ -152,9 +152,25 @@ if (!$user) {
                         </label>
                     </div>
 
+                    <div class="form-group">
+                        <label for="request">Заявка</label>
+                        <div class="file-upload">
+                            <input type="file" id="request" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="request_preview" class="file-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="application_study">Заявление на обучение</label>
+                        <div class="file-upload">
+                            <input type="file" id="application_study" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="application_study_preview" class="file-preview"></div>
+                        </div>
+                    </div>
+
                     <!-- Скрытая группа для иностранных граждан -->
                     <div class="form-group" id="passportTranslationGroup" style="display: none;">
-                        <label>Перевод паспорта</label>
+                        <label for="passport_translation">Копия паспорта с нотариально заверенным переводом на русский язык</label>
                         <div class="file-upload">
                             <input type="file" id="passport_translation" accept=".pdf,.jpg,.jpeg,.png">
                             <div id="passport_translation_preview" class="file-preview"></div>
@@ -162,18 +178,18 @@ if (!$user) {
                     </div>
 
                     <div class="form-group">
-                        <label>Заявление на обучение</label>
+                        <label for="certificate_application">Заявление о выдаче документа об обучении</label>
                         <div class="file-upload">
-                            <input type="file" id="application_study" accept=".pdf,.jpg,.jpeg,.png">
-                            <div id="application_study_preview" class="file-preview"></div>
+                            <input type="file" id="certificate_application" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="certificate_application_preview" class="file-preview"></div>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>Согласие на обработку персональных данных</label>
+                        <label for="contract">Договор об оказании платных образовательных услуг</label>
                         <div class="file-upload">
-                            <input type="file" id="application_consent" accept=".pdf,.jpg,.jpeg,.png">
-                            <div id="application_consent_preview" class="file-preview"></div>
+                            <input type="file" id="contract" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="contract_preview" class="file-preview"></div>
                         </div>
                     </div>
 
@@ -214,26 +230,26 @@ if (!$user) {
                 document.getElementById('diploma_number').value = data.diploma_number || '';
                 document.getElementById('diploma_date').value = data.diploma_date || '';
 
-                const isForeign = Boolean(data.is_foreign);
+                const isForeign = Boolean(Number(data.is_foreign));
                 document.getElementById('is_foreign').checked = isForeign;
                 document.getElementById('passportTranslationGroup').style.display = isForeign ? 'block' : 'none';
 
                 // Отображение загруженных файлов
-                if (data.passport_translation_file) {
-                    document.getElementById('passport_translation_preview').innerHTML =
-                        `<a href="${data.passport_translation_file}" target="_blank" class="document-link">📄 Текущий файл</a>
-                         <button type="button" class="btn-delete-file" data-type="passport_translation">Удалить</button>`;
-                }
-                if (data.application_study_file) {
-                    document.getElementById('application_study_preview').innerHTML =
-                        `<a href="${data.application_study_file}" target="_blank" class="document-link">📄 Текущий файл</a>
-                         <button type="button" class="btn-delete-file" data-type="application_study">Удалить</button>`;
-                }
-                if (data.application_consent_file) {
-                    document.getElementById('application_consent_preview').innerHTML =
-                        `<a href="${data.application_consent_file}" target="_blank" class="document-link">📄 Текущий файл</a>
-                         <button type="button" class="btn-delete-file" data-type="application_consent">Удалить</button>`;
-                }
+                const fileFields = [
+                    { type: 'request', key: 'request_file' },
+                    { type: 'application_study', key: 'application_study_file' },
+                    { type: 'passport_translation', key: 'passport_translation_file' },
+                    { type: 'certificate_application', key: 'certificate_application_file' },
+                    { type: 'contract', key: 'contract_file' }
+                ];
+                fileFields.forEach(({ type, key }) => {
+                    if (data[key]) {
+                        const path = String(data[key]).replace('/../../', '/');
+                        document.getElementById(`${type}_preview`).innerHTML =
+                            `<a href="${escapeHtml(path)}" target="_blank" class="document-link">📄 Текущий файл</a>
+                             <button type="button" class="btn-delete-file" data-type="${type}">Удалить</button>`;
+                    }
+                });
             }
         } catch (error) {
             console.error('Ошибка загрузки данных профиля:', error);

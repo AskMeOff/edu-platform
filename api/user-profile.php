@@ -43,8 +43,8 @@ try {
                 $data['citizenship'] ?? null,
                 $data['passport_number'] ?? null,
                 $data['diploma_number'] ?? null,
-                $data['diploma_date'] ?? null,
-                isset($data['is_foreign']) ? 1 : 0
+                !empty($data['diploma_date']) ? $data['diploma_date'] : null,
+                !empty($data['is_foreign']) ? 1 : 0
             ]);
             echo json_encode(['success' => true, 'message' => 'Данные сохранены']);
             break;
@@ -75,8 +75,14 @@ try {
 
         case 'upload':
             $type = $_POST['type'] ?? '';
-            $allowed_types = ['passport_translation', 'application_study', 'application_consent'];
-            if (!in_array($type, $allowed_types)) {
+            $field_map = [
+                'request' => 'request_file',
+                'application_study' => 'application_study_file',
+                'passport_translation' => 'passport_translation_file',
+                'certificate_application' => 'certificate_application_file',
+                'contract' => 'contract_file'
+            ];
+            if (!isset($field_map[$type])) {
                 throw new Exception('Недопустимый тип файла');
             }
             if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
@@ -102,13 +108,7 @@ try {
                 throw new Exception('Не удалось сохранить файл');
             }
 
-            $relative_path = "/../../uploads/id_user_{$id_user}/{$filename}";
-
-            $field_map = [
-                'passport_translation' => 'passport_translation_file',
-                'application_study' => 'application_study_file',
-                'application_consent' => 'application_consent_file'
-            ];
+            $relative_path = "/uploads/id_user_{$id_user}/{$filename}";
             $field = $field_map[$type];
 
             $stmt = $pdo->prepare("SELECT {$field} FROM user_profiles WHERE id_user = ?");
@@ -116,7 +116,8 @@ try {
             $old_path = $stmt->fetchColumn();
 
             if ($old_path) {
-                $old_full_path = __DIR__ . '/..' . $old_path;
+                $normalized_old = '/' . ltrim(str_replace('/../../', '/', $old_path), '/');
+                $old_full_path = __DIR__ . '/..' . $normalized_old;
                 if (file_exists($old_full_path)) {
                     unlink($old_full_path);
                 }
@@ -136,16 +137,17 @@ try {
 
         case 'delete_file':
             $type = $_POST['type'] ?? '';
-            $allowed_types = ['passport_translation', 'application_study', 'application_consent'];
-            if (!in_array($type, $allowed_types)) {
+            $field_map = [
+                'request' => 'request_file',
+                'application_study' => 'application_study_file',
+                'passport_translation' => 'passport_translation_file',
+                'certificate_application' => 'certificate_application_file',
+                'contract' => 'contract_file'
+            ];
+            if (!isset($field_map[$type])) {
                 throw new Exception('Недопустимый тип файла');
             }
 
-            $field_map = [
-                'passport_translation' => 'passport_translation_file',
-                'application_study' => 'application_study_file',
-                'application_consent' => 'application_consent_file'
-            ];
             $field = $field_map[$type];
 
             $stmt = $pdo->prepare("SELECT {$field} FROM user_profiles WHERE id_user = ?");
@@ -153,7 +155,8 @@ try {
             $file_path = $stmt->fetchColumn();
 
             if ($file_path) {
-                $full_path = __DIR__ . '/..' . $file_path;
+                $normalized_path = '/' . ltrim(str_replace('/../../', '/', $file_path), '/');
+                $full_path = __DIR__ . '/..' . $normalized_path;
                 if (file_exists($full_path)) {
                     unlink($full_path);
                 }

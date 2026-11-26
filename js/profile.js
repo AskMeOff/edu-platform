@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Обработка загрузки файлов
-    const fileInputs = ['passport_translation', 'application_study', 'application_consent'];
+    const fileInputs = ['request', 'application_study', 'passport_translation', 'certificate_application', 'contract'];
     fileInputs.forEach(type => {
         const input = document.getElementById(type);
         if (input) {
@@ -118,7 +118,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const result = await response.json();
             if (result.success) {
                 const preview = document.getElementById(`${type}_preview`);
-                preview.innerHTML = `<span class="file-name">✅ ${file.name}</span>`;
+                preview.innerHTML = `<a href="${escapeHtml(result.path)}" target="_blank" class="document-link">📄 ${escapeHtml(file.name)}</a>
+                    <button type="button" class="btn-delete-file" data-type="${type}">Удалить</button>`;
                 showToast('Файл успешно загружен', 'success');
             } else {
                 showToast('Ошибка загрузки: ' + result.error, 'error');
