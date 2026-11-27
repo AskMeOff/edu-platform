@@ -49,20 +49,114 @@ if (!$user) {
     </div>
 
     <!-- Вкладки -->
+    <?php $isStudent = ($user['role'] === 'student'); ?>
     <div class="profile-tabs">
         <div class="profile-tab-buttons">
-            <button class="profile-tab-btn active" data-tab="account">
-                Аккаунт
-            </button>
-            <?php if ($user['role'] === 'student') { ?>
-            <button class="profile-tab-btn" data-tab="personal">
+            <?php if ($isStudent): ?>
+            <button class="profile-tab-btn active" data-tab="personal">
                 Персональные данные
             </button>
-            <?php } ?>
+            <?php endif; ?>
+            <button class="profile-tab-btn<?= $isStudent ? '' : ' active' ?>" data-tab="account">
+                Аккаунт
+            </button>
         </div>
 
-        <!-- Вкладка 1: Аккаунт -->
-        <div class="profile-tab-content active" id="account">
+        <?php if ($isStudent): ?>
+        <!-- Вкладка 1: Персональные данные -->
+        <div class="profile-tab-content active" id="personal">
+            <div class="profile-section-card">
+                <h3>Анкета пользователя</h3>
+                <form id="profileForm" class="profile-form">
+                    <div class="form-group">
+                        <label for="full_name">ФИО полностью</label>
+                        <input type="text" id="full_name" name="full_name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="citizenship">Гражданство</label>
+                        <select id="citizenship" name="citizenship" required>
+                            <option value="">Выберите гражданство</option>
+                            <option value="Россия">Россия</option>
+                            <option value="Беларусь">Беларусь</option>
+                            <option value="Украина">Украина</option>
+                            <option value="Казахстан">Казахстан</option>
+                            <option value="Узбекистан">Узбекистан</option>
+                            <option value="Кыргызстан">Кыргызстан</option>
+                            <option value="Таджикистан">Таджикистан</option>
+                            <option value="Туркменистан">Туркменистан</option>
+                            <option value="Армения">Армения</option>
+                            <option value="Азербайджан">Азербайджан</option>
+                            <option value="Молдова">Молдова</option>
+                            <option value="Грузия">Грузия</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passport_number">Номер паспорта</label>
+                        <input type="text" id="passport_number" name="passport_number" required>
+                    </div>
+
+                    <!-- Скрытая группа для иностранных граждан -->
+                    <div class="form-group" id="passportTranslationGroup" style="display: none;">
+                        <label for="passport_translation">Копия паспорта с нотариально заверенным переводом на русский язык</label>
+                        <div class="file-upload">
+                            <input type="file" id="passport_translation" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="passport_translation_preview" class="file-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="diploma_number">Номер диплома</label>
+                        <input type="text" id="diploma_number" name="diploma_number">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="diploma_date">Дата выдачи диплома</label>
+                        <input type="date" id="diploma_date" name="diploma_date">
+                    </div>
+
+                    <div class="form-group">
+                        <label><a href="/documents/<?= rawurlencode('Приложение_1_Заявка.docx') ?>" class="document-template-link" download>Заявка</a></label>
+                        <div class="file-upload">
+                            <input type="file" id="request" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="request_preview" class="file-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><a href="/documents/<?= rawurlencode('Приложение_2_Заявление.docx') ?>" class="document-template-link" download>Заявление на обучение</a></label>
+                        <div class="file-upload">
+                            <input type="file" id="application_study" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="application_study_preview" class="file-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><a href="/documents/<?= rawurlencode('Приложение_3_Заявка_на_выдачудокумента.docx') ?>" class="document-template-link" download>Заявление о выдаче документа об обучении</a></label>
+                        <div class="file-upload">
+                            <input type="file" id="certificate_application" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="certificate_application_preview" class="file-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Договор об оказании платных образовательных услуг (<a href="/documents/<?= rawurlencode('Приложение_4_2_х_новый_договор_платные_услуги.docx') ?>" class="document-template-link" download>двухсторонний</a> / <a href="/documents/<?= rawurlencode('Приложени_5_3-х_сторонний_договор.docx') ?>" class="document-template-link" download>трёхсторонний</a>)</label>
+                        <div class="file-upload">
+                            <input type="file" id="contract" accept=".pdf,.jpg,.jpeg,.png">
+                            <div id="contract_preview" class="file-preview"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Сохранить данные</button>
+                </form>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- Вкладка 2: Аккаунт -->
+        <div class="profile-tab-content<?= $isStudent ? '' : ' active' ?>" id="account">
             <div class="profile-section-card">
                 <h3>Информация об аккаунте</h3>
                 <div class="info-row">
@@ -99,104 +193,6 @@ if (!$user) {
                 </form>
             </div>
         </div>
-
-        <!-- Вкладка 2: Персональные данные -->
-        <div class="profile-tab-content" id="personal">
-            <div class="profile-section-card">
-                <h3>Анкета пользователя</h3>
-                <form id="profileForm" class="profile-form">
-                    <div class="form-group">
-                        <label for="full_name">ФИО полностью</label>
-                        <input type="text" id="full_name" name="full_name" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="citizenship">Гражданство</label>
-                        <select id="citizenship" name="citizenship" required>
-                            <option value="">Выберите гражданство</option>
-                            <option value="Россия">Россия</option>
-                            <option value="Беларусь">Беларусь</option>
-                            <option value="Украина">Украина</option>
-                            <option value="Казахстан">Казахстан</option>
-                            <option value="Узбекистан">Узбекистан</option>
-                            <option value="Кыргызстан">Кыргызстан</option>
-                            <option value="Таджикистан">Таджикистан</option>
-                            <option value="Туркменистан">Туркменистан</option>
-                            <option value="Армения">Армения</option>
-                            <option value="Азербайджан">Азербайджан</option>
-                            <option value="Молдова">Молдова</option>
-                            <option value="Грузия">Грузия</option>
-                            <option value="Другое">Другое</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="passport_number">Номер паспорта</label>
-                        <input type="text" id="passport_number" name="passport_number" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="diploma_number">Номер диплома</label>
-                        <input type="text" id="diploma_number" name="diploma_number">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="diploma_date">Дата выдачи диплома</label>
-                        <input type="date" id="diploma_date" name="diploma_date">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="checkbox-label">
-                            <input type="checkbox" id="is_foreign" name="is_foreign">
-                            Я являюсь иностранным гражданином
-                        </label>
-                    </div>
-
-                    <div class="form-group">
-                        <label><a href="/documents/<?= rawurlencode('Приложение_1_Заявка.docx') ?>" class="document-template-link" download>Заявка</a></label>
-                        <div class="file-upload">
-                            <input type="file" id="request" accept=".pdf,.jpg,.jpeg,.png">
-                            <div id="request_preview" class="file-preview"></div>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label><a href="/documents/<?= rawurlencode('Приложение_2_Заявление.docx') ?>" class="document-template-link" download>Заявление на обучение</a></label>
-                        <div class="file-upload">
-                            <input type="file" id="application_study" accept=".pdf,.jpg,.jpeg,.png">
-                            <div id="application_study_preview" class="file-preview"></div>
-                        </div>
-                    </div>
-
-                    <!-- Скрытая группа для иностранных граждан -->
-                    <div class="form-group" id="passportTranslationGroup" style="display: none;">
-                        <label for="passport_translation">Копия паспорта с нотариально заверенным переводом на русский язык</label>
-                        <div class="file-upload">
-                            <input type="file" id="passport_translation" accept=".pdf,.jpg,.jpeg,.png">
-                            <div id="passport_translation_preview" class="file-preview"></div>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label><a href="/documents/<?= rawurlencode('Приложение_3_Заявка_на_выдачудокумента.docx') ?>" class="document-template-link" download>Заявление о выдаче документа об обучении</a></label>
-                        <div class="file-upload">
-                            <input type="file" id="certificate_application" accept=".pdf,.jpg,.jpeg,.png">
-                            <div id="certificate_application_preview" class="file-preview"></div>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Договор об оказании платных образовательных услуг (<a href="/documents/<?= rawurlencode('Приложение_4_2_х_новый_договор_платные_услуги.docx') ?>" class="document-template-link" download>двухсторонний</a> / <a href="/documents/<?= rawurlencode('Приложени_5_3-х_сторонний_договор.docx') ?>" class="document-template-link" download>трёхсторонний</a>)</label>
-                        <div class="file-upload">
-                            <input type="file" id="contract" accept=".pdf,.jpg,.jpeg,.png">
-                            <div id="contract_preview" class="file-preview"></div>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-primary">Сохранить данные</button>
-                </form>
-            </div>
-        </div>
     </div>
 </main>
 
@@ -218,6 +214,8 @@ if (!$user) {
 
     // Загрузка данных профиля при открытии страницы
     document.addEventListener('DOMContentLoaded', async () => {
+        if (!document.getElementById('profileForm')) return;
+
         try {
             const response = await fetch('/api/user-profile.php?action=get');
             const result = await response.json();
@@ -230,8 +228,7 @@ if (!$user) {
                 document.getElementById('diploma_number').value = data.diploma_number || '';
                 document.getElementById('diploma_date').value = data.diploma_date || '';
 
-                const isForeign = Boolean(Number(data.is_foreign));
-                document.getElementById('is_foreign').checked = isForeign;
+                const isForeign = Boolean(data.citizenship) && data.citizenship !== 'Беларусь';
                 document.getElementById('passportTranslationGroup').style.display = isForeign ? 'block' : 'none';
 
                 // Отображение загруженных файлов

@@ -26,6 +26,8 @@ try {
 
         case 'save':
             $data = json_decode(file_get_contents('php://input'), true);
+            $citizenship = trim((string)($data['citizenship'] ?? ''));
+            $isForeign = ($citizenship !== '' && mb_strtolower($citizenship, 'UTF-8') !== 'беларусь') ? 1 : 0;
             $sql = "INSERT INTO user_profiles 
                     (id_user, full_name, citizenship, passport_number, diploma_number, diploma_date, is_foreign)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -40,11 +42,11 @@ try {
             $stmt->execute([
                 $id_user,
                 $data['full_name'] ?? null,
-                $data['citizenship'] ?? null,
+                $citizenship !== '' ? $citizenship : null,
                 $data['passport_number'] ?? null,
                 $data['diploma_number'] ?? null,
                 !empty($data['diploma_date']) ? $data['diploma_date'] : null,
-                !empty($data['is_foreign']) ? 1 : 0
+                $isForeign
             ]);
             echo json_encode(['success' => true, 'message' => 'Данные сохранены']);
             break;

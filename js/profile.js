@@ -1,16 +1,21 @@
 document.addEventListener('DOMContentLoaded', function() {
     const profileForm = document.getElementById('profileForm');
     const passwordForm = document.getElementById('passwordForm');
-    const isForeignCheckbox = document.getElementById('is_foreign');
+    const citizenshipSelect = document.getElementById('citizenship');
     const passportTranslationGroup = document.getElementById('passportTranslationGroup');
+
+    function isForeignCitizenship(value) {
+        return Boolean(value) && value !== 'Беларусь';
+    }
 
     // Показ/скрытие поля для иностранцев
     function toggleForeignFields() {
-        passportTranslationGroup.style.display = isForeignCheckbox.checked ? 'block' : 'none';
+        if (!passportTranslationGroup || !citizenshipSelect) return;
+        passportTranslationGroup.style.display = isForeignCitizenship(citizenshipSelect.value) ? 'block' : 'none';
     }
 
-    if (isForeignCheckbox) {
-        isForeignCheckbox.addEventListener('change', toggleForeignFields);
+    if (citizenshipSelect) {
+        citizenshipSelect.addEventListener('change', toggleForeignFields);
     }
 
     // Обработка загрузки файлов
@@ -40,13 +45,14 @@ document.addEventListener('DOMContentLoaded', function() {
     if (profileForm) {
         profileForm.addEventListener('submit', async function(e) {
             e.preventDefault();
+            const citizenship = document.getElementById('citizenship').value;
             const formData = {
                 full_name: document.getElementById('full_name').value,
-                citizenship: document.getElementById('citizenship').value,
+                citizenship: citizenship,
                 passport_number: document.getElementById('passport_number').value,
                 diploma_number: document.getElementById('diploma_number').value,
                 diploma_date: document.getElementById('diploma_date').value,
-                is_foreign: document.getElementById('is_foreign').checked
+                is_foreign: isForeignCitizenship(citizenship)
             };
 
             try {
