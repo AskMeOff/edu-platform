@@ -102,14 +102,15 @@ if (!$user) {
                     <div class="form-group" id="passportTranslationGroup" style="display: none;">
                         <label for="passport_translation">Копия паспорта с нотариально заверенным переводом на русский язык</label>
                         <div class="file-upload">
-                            <input type="file" id="passport_translation" accept=".pdf,.jpg,.jpeg,.png">
+                            <input type="file" id="passport_translation" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                             <div id="passport_translation_preview" class="file-preview"></div>
                         </div>
+                        <div class="file-note">направляется в электронном виде и регистрируется не позднее чем за 5 (пять) рабочих дней до даты начала обучения. МОЖЕТ БЫТЬ ОТПРАВЛЕН ВМЕСТЕ С ЗАЯВЛЕНИЕМ</div>
                     </div>
 
                     <div class="form-group">
-                        <label for="diploma_number">Сведения о документе об образовании (номер документа)</label>
-                        <input type="text" id="diploma_number" name="diploma_number">
+                        <label for="diploma_number">Сведения о документе об образовании (номер документа, кем выдан, специальность)</label>
+                        <input type="text" id="diploma_number" name="diploma_number" placeholder="№111111111, БГУИР, инженер-программист">
                     </div>
 
                     <div class="form-group">
@@ -120,33 +121,37 @@ if (!$user) {
                     <div class="form-group">
                         <label><a href="/documents/<?= rawurlencode('Приложение_1_Заявка.docx') ?>" class="document-template-link" download>Заявка на оказание образовательных услуг</a></label>
                         <div class="file-upload">
-                            <input type="file" id="request" accept=".pdf,.jpg,.jpeg,.png">
+                            <input type="file" id="request" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                             <div id="request_preview" class="file-preview"></div>
                         </div>
+                        <div class="file-note">заполняется в электронном варианте не позднее чем за 10 календарных дней до даты начала обучения, подлежит обязательной регистрации в РНПЦ «Мать и дитя», о чем администратор сообщает претенденту</div>
                     </div>
 
                     <div class="form-group">
                         <label><a href="/documents/<?= rawurlencode('Приложение_2_Заявление.docx') ?>" class="document-template-link" download>Заявление на обучение</a></label>
                         <div class="file-upload">
-                            <input type="file" id="application_study" accept=".pdf,.jpg,.jpeg,.png">
+                            <input type="file" id="application_study" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                             <div id="application_study_preview" class="file-preview"></div>
                         </div>
+                        <div class="file-note">заполняется претендентом и направляется с последующим почтовым отправлением в адрес РНПЦ «Мать и дитя» (Республика Беларусь 220053, г. Минск, ул. Орловская, 66), где подлежит обязательной регистрации в течение 5 (пяти) рабочих дней до даты начала обучения, о чем администратор сообщает претенденту</div>
                     </div>
 
                     <div class="form-group">
-                        <label><a href="/documents/<?= rawurlencode('Приложение_3_Заявка_на_выдачудокумента.docx') ?>" class="document-template-link" download>Заявление о выдаче документа об обучении</a></label>
+                        <label><a href="/documents/<?= rawurlencode('Приложение_3_Заявка_на_выдачудокумента.docx') ?>" class="document-template-link" download>Заявка о выдаче документа об обучении</a></label>
                         <div class="file-upload">
-                            <input type="file" id="certificate_application" accept=".pdf,.jpg,.jpeg,.png">
+                            <input type="file" id="certificate_application" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                             <div id="certificate_application_preview" class="file-preview"></div>
                         </div>
+                        <div class="file-note">заполняется слушателем и направляется с последующим почтовым отправлением в адрес РНПЦ «Мать и дитя» (Республика Беларусь 220053, г. Минск, ул. Орловская, 66). В течение 5 (пяти) рабочих дней после получения от слушателя заявления о выдаче документа об обучении в адрес слушателя заказным письмом направляется документ об обучении установленного образца. МОЖЕТ БЫТЬ ОТПРАВЛЕНО ВМЕСТЕ С ЗАЯВЛЕНИЕМ</div>
                     </div>
 
                     <div class="form-group">
                         <label>Договор об оказании платных образовательных услуг (<a href="/documents/<?= rawurlencode('Приложение_4_2_х_новый_договор_платные_услуги.docx') ?>" class="document-template-link" download>двухсторонний</a> / <a href="/documents/<?= rawurlencode('Приложени_5_3-х_сторонний_договор.docx') ?>" class="document-template-link" download>трёхсторонний</a>)</label>
                         <div class="file-upload">
-                            <input type="file" id="contract" accept=".pdf,.jpg,.jpeg,.png">
+                            <input type="file" id="contract" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                             <div id="contract_preview" class="file-preview"></div>
                         </div>
+                        <div class="file-note">оформленный договор, совместно с документом, подтверждающим оплату, заключается путем обмена скан-копиями по электронной почте с последующим почтовым отправлением оригинала договора совместно с документом, подтверждающим оплату, курьерской службой и доставляется по адресу РНПЦ «Мать и дитя» (Республика Беларусь 220053, г. Минск, ул. Орловская, 66) не позднее даты окончания обучения</div>
                     </div>
 
                     <button type="submit" class="btn-primary">Сохранить данные</button>

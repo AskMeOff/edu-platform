@@ -93,9 +93,9 @@ try {
 
             $file = $_FILES['file'];
             $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-            $allowed_ext = ['pdf', 'jpg', 'jpeg', 'png'];
+            $allowed_ext = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
             if (!in_array($ext, $allowed_ext)) {
-                throw new Exception('Допустимы только файлы PDF, JPG, PNG');
+                throw new Exception('Допустимы только файлы PDF, JPG, PNG, WORD');
             }
 
             $upload_dir = __DIR__ . "/../uploads/id_user_{$id_user}/";
