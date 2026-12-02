@@ -66,7 +66,7 @@ if (!$user) {
         <!-- Вкладка 1: Персональные данные -->
         <div class="profile-tab-content active" id="personal">
             <div class="profile-section-card">
-                <h3>Анкета пользователя</h3>
+                <h3>Анкета обучающегося</h3>
                 <form id="profileForm" class="profile-form">
                     <div class="form-group">
                         <label for="full_name">ФИО полностью</label>
@@ -94,7 +94,7 @@ if (!$user) {
                     </div>
 
                     <div class="form-group">
-                        <label for="passport_number">Номер паспорта</label>
+                        <label for="passport_number">Паспортные данные (идентификационный номер)</label>
                         <input type="text" id="passport_number" name="passport_number" required>
                     </div>
 
@@ -108,17 +108,17 @@ if (!$user) {
                     </div>
 
                     <div class="form-group">
-                        <label for="diploma_number">Номер диплома</label>
+                        <label for="diploma_number">Сведения о документе об образовании (номер документа)</label>
                         <input type="text" id="diploma_number" name="diploma_number">
                     </div>
 
                     <div class="form-group">
-                        <label for="diploma_date">Дата выдачи диплома</label>
+                        <label for="diploma_date">Дата выдачи документа об образовании</label>
                         <input type="date" id="diploma_date" name="diploma_date">
                     </div>
 
                     <div class="form-group">
-                        <label><a href="/documents/<?= rawurlencode('Приложение_1_Заявка.docx') ?>" class="document-template-link" download>Заявка</a></label>
+                        <label><a href="/documents/<?= rawurlencode('Приложение_1_Заявка.docx') ?>" class="document-template-link" download>Заявка на оказание образовательных услуг</a></label>
                         <div class="file-upload">
                             <input type="file" id="request" accept=".pdf,.jpg,.jpeg,.png">
                             <div id="request_preview" class="file-preview"></div>
