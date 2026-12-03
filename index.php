@@ -4,6 +4,11 @@ header('Content-Type: text/html; charset=utf-8');
 header_remove('Access-Control-Allow-Origin');
 header_remove('Access-Control-Allow-Methods');
 header_remove('Access-Control-Allow-Headers');
+
+$currentRole = $_SESSION['user_role'] ?? ROLE_STUDENT;
+$isStudent = ($currentRole === ROLE_STUDENT);
+$isTeacher = ($currentRole === ROLE_TEACHER);
+$isAdmin = in_array($currentRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -29,15 +34,51 @@ header_remove('Access-Control-Allow-Headers');
 
 <div class="container">
 
-    <!-- ===== ГЛАВНАЯ: КУРСЫ ===== -->
+    <!-- ===== ГЛАВНАЯ: ВЫБОР РАЗДЕЛА ===== -->
     <section id="view-home" class="view-section active">
         <div class="page-header">
-            <h1>Доступные курсы</h1>
-            <p>Полезные и интерактивные программы для развития цифровых, социальных и профессиональных навыков</p>
+            <h1>Добро пожаловать в EduFormed</h1>
+            <p>Выберите направление для начала обучения или ознакомьтесь с расписанием мероприятий</p>
         </div>
 
-        <div class="courses-grid" id="courses-grid">
-            <p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-secondary);">Загрузка курсов...</p>
+        <div class="home-categories-grid">
+            <!-- Блок 1: Образовательные программы -->
+            <!-- ЗАМЕНИТЕ href="programs.php" на вашу актуальную ссылку -->
+            <?php if ($isAdmin): ?>
+            <a href="pages/admin-programs.php" class="category-card">
+
+            <?php else:
+                 ?>
+            <a href="pages/programs.php" class="category-card">
+                <?php endif; ?>
+                <div class="category-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                </div>
+                <div class="category-content">
+                    <h3>Образовательные программы</h3>
+                    <p>Комплексные программы обучения с выдачей сертификата. Структурированный путь развития профессиональных навыков.</p>
+                    <span class="category-link-text">Перейти к программам &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Блок 2: Отдельные курсы -->
+            <a href="pages/courses.php" class="category-card">
+                <div class="category-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                </div>
+                <div class="category-content">
+                    <h3>Отдельные курсы</h3>
+                    <p>Краткосрочные интерактивные модули для точечного развития цифровых, социальных и профессиональных компетенций.</p>
+                    <span class="category-link-text">Смотреть все курсы &rarr;</span>
+                </div>
+            </a>
         </div>
     </section>
 
