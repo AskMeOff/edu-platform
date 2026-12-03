@@ -12,6 +12,11 @@ const USER_ACTION_LABELS = [
     'course_delete' => 'Удаление курса',
     'user_update' => 'Изменение данных пользователя',
     'enrollment_update' => 'Изменение статуса записи на курс',
+    'program_create' => 'Создание образовательной программы',
+    'program_update' => 'Редактирование образовательной программы',
+    'program_delete' => 'Удаление образовательной программы',
+    'program_topic_create' => 'Добавление темы в программу',
+    'program_material_create' => 'Добавление материала в программу',
 ];
 
 function logUserAction(PDO $pdo, $userId, string $actionType): void {
