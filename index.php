@@ -34,7 +34,6 @@ $isAdmin = in_array($currentRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
 
 <div class="container">
 
-    <!-- ===== ГЛАВНАЯ: ВЫБОР РАЗДЕЛА ===== -->
     <section id="view-home" class="view-section active">
         <div class="page-header">
             <h1>Добро пожаловать в EduFormed</h1>
@@ -42,43 +41,42 @@ $isAdmin = in_array($currentRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
         </div>
 
         <div class="home-categories-grid">
-            <!-- Блок 1: Образовательные программы -->
-            <!-- ЗАМЕНИТЕ href="programs.php" на вашу актуальную ссылку -->
             <?php if ($isAdmin): ?>
             <a href="pages/admin-programs.php" class="category-card">
+                <?php else: ?>
+                <a href="pages/programs.php" class="category-card">
+                    <?php endif; ?>
+                    <div class="category-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="category-content">
+                        <h3>Образовательные программы дополнительного образования</h3>
+                        <p>Комплексные программы обучения с выдачей сертификата. Структурированный путь развития профессиональных навыков.</p>
+                        <span class="category-link-text"><?= $isAdmin ? 'Управление программами &rarr;' : 'Перейти к программам &rarr;' ?></span>
+                    </div>
+                </a>
 
-            <?php else:
-                 ?>
-            <a href="pages/programs.php" class="category-card">
-                <?php endif; ?>
-                <div class="category-icon">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                        <polyline points="2 17 12 22 22 17"></polyline>
-                        <polyline points="2 12 12 17 22 12"></polyline>
-                    </svg>
-                </div>
-                <div class="category-content">
-                    <h3>Образовательные программы</h3>
-                    <p>Комплексные программы обучения с выдачей сертификата. Структурированный путь развития профессиональных навыков.</p>
-                    <span class="category-link-text">Перейти к программам &rarr;</span>
-                </div>
-            </a>
-
-            <!-- Блок 2: Отдельные курсы -->
-            <a href="pages/courses.php" class="category-card">
-                <div class="category-icon">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                    </svg>
-                </div>
-                <div class="category-content">
-                    <h3>Отдельные курсы</h3>
-                    <p>Краткосрочные интерактивные модули для точечного развития цифровых, социальных и профессиональных компетенций.</p>
-                    <span class="category-link-text">Смотреть все курсы &rarr;</span>
-                </div>
-            </a>
+                <?php if ($isAdmin): ?>
+                <a href="pages/admin-courses.php" class="category-card">
+                    <?php else: ?>
+                    <a href="pages/courses.php" class="category-card">
+                        <?php endif; ?>
+                        <div class="category-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                        </div>
+                        <div class="category-content">
+                            <h3>Отдельные курсы</h3>
+                            <p>Краткосрочные интерактивные модули для точечного развития цифровых, социальных и профессиональных компетенций.</p>
+                            <span class="category-link-text"><?= $isAdmin ? 'Управление курсами &rarr;' : 'Смотреть все курсы &rarr;' ?></span>
+                        </div>
+                    </a>
         </div>
     </section>
 

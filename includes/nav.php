@@ -25,10 +25,11 @@ $isHome = ($currentFile === 'index.php' && strpos($requestUri, 'view=calendar') 
 $isCalendar = (strpos($requestUri, 'view=calendar') !== false);
 $isProfile = ($currentFile === 'profile.php');
 $isProgress = ($currentFile === 'user-progress.php');
+$isCourses = ($currentFile === 'courses.php'); // <-- Добавлено для подсветки активного пункта
 $isMyCourses = ($currentFile === 'admin-courses.php');
 $isPrograms = in_array($currentFile, ['programs.php', 'admin-programs.php', 'program.php']);
 $isEnrollments = ($currentFile === 'admin-enrollments.php');
-$isUsers = ($currentFile === 'admin.php'); // Только точное совпадение с admin.php
+$isUsers = ($currentFile === 'admin.php');
 ?>
 
 <nav class="navbar">
@@ -39,6 +40,7 @@ $isUsers = ($currentFile === 'admin.php'); // Только точное совп
         <li><a href="/?view=calendar" class="<?= $isCalendar ? 'active' : '' ?>">Календарь</a></li>
 
         <?php if ($isStudent): ?>
+            <li><a href="/pages/courses.php" class="<?= $isCourses ? 'active' : '' ?>">Курсы</a></li>
             <li><a href="/pages/programs.php" class="<?= $isPrograms ? 'active' : '' ?>">Программы</a></li>
 
         <?php elseif ($isTeacher): ?>
@@ -64,6 +66,7 @@ $isUsers = ($currentFile === 'admin.php'); // Только точное совп
             <li><a href="/?view=calendar" class="<?= $isCalendar ? 'active' : '' ?>" onclick="toggleMobileMenu();">Календарь</a></li>
 
             <?php if ($isStudent): ?>
+                <li><a href="/pages/courses.php" class="<?= $isCourses ? 'active' : '' ?>" onclick="toggleMobileMenu();">Курсы</a></li>
                 <li><a href="/pages/programs.php" class="<?= $isPrograms ? 'active' : '' ?>" onclick="toggleMobileMenu();">Программы</a></li>
             <?php elseif ($isTeacher): ?>
                 <li><a href="/pages/admin-courses.php" class="<?= $isMyCourses ? 'active' : '' ?>" onclick="toggleMobileMenu();">Мои курсы</a></li>

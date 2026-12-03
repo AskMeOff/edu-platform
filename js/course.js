@@ -18,7 +18,7 @@ async function loadCourse() {
                     <div style="font-size:4rem;margin-bottom:16px;">😕</div>
                     <h2>Курс не найден</h2>
                     <p style="color:var(--text-secondary);margin:12px 0 24px;">Возможно, он был удалён или перемещён.</p>
-                    <a href="/" class="btn-submit" style="display:inline-block;width:auto;padding:12px 32px;text-decoration:none;">Вернуться на главную</a>
+                    <a href="/pages/courses.php" class="btn-submit" style="display:inline-block;width:auto;padding:12px 32px;text-decoration:none;">Вернуться к списку курсов</a>
                 </div>
             `;
             return;
@@ -110,7 +110,7 @@ async function loadCourse() {
                                 ${c.is_enrolled ? 'disabled' : ''}>
                             ${c.is_enrolled ? '✅ Вы записаны на курс' : (c.status === 'published' ? '🎓 Записаться на курс' : '⏳ Курс скоро откроется')}
                         </button>
-                        <a href="/" class="btn-secondary">Посмотреть другие курсы</a>
+                        <a href="/pages/courses.php" class="btn-secondary">Посмотреть другие курсы</a>
                     </div>
                 </div>
             </div>
@@ -122,7 +122,7 @@ async function loadCourse() {
                 <div style="font-size:3rem;margin-bottom:16px;">⚠️</div>
                 <h2>Ошибка загрузки</h2>
                 <p style="margin:12px 0 24px;">Не удалось загрузить информацию о курсе.</p>
-                <a href="/" class="btn-submit" style="display:inline-block;width:auto;padding:12px 32px;text-decoration:none;">На главную</a>
+                <a href="/pages/courses.php" class="btn-submit" style="display:inline-block;width:auto;padding:12px 32px;text-decoration:none;">К списку курсов</a>
             </div>
         `;
     }
@@ -132,7 +132,6 @@ async function enrollCourse(id) {
     const btn = document.querySelector('.btn-enroll');
     if (!btn || btn.disabled) return;
 
-    // Сначала проверяем авторизацию
     try {
         const authRes = await fetch('/api/check-auth.php', { credentials: 'include' });
         const authResult = await authRes.json();
@@ -143,7 +142,6 @@ async function enrollCourse(id) {
             return;
         }
 
-        // Если авторизован — делаем запись
         const originalText = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = '⏳ Запись...';

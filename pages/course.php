@@ -1,8 +1,14 @@
 <?php
-session_start();
+require_once __DIR__ . '/../api/config.php';
+header('Content-Type: text/html; charset=utf-8');
+header_remove('Access-Control-Allow-Origin');
+header_remove('Access-Control-Allow-Methods');
+header_remove('Access-Control-Allow-Headers');
+
 $courseId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if (!$courseId) {
-    header('Location: /');
+    // Если ID не передан, перенаправляем на список курсов
+    header('Location: /pages/courses.php');
     exit;
 }
 ?>
@@ -18,12 +24,12 @@ if (!$courseId) {
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-<!-- Навигация -->
-<?php include __DIR__ . '/includes/nav.php'; ?>
+<!-- Навигация (путь исправлен на ../includes/) -->
+<?php include __DIR__ . '/../includes/nav.php'; ?>
 
 <div class="container">
-    <!-- Кнопка "Назад" -->
-    <a href="/" class="back-link" style="display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary);text-decoration:none;margin-bottom:24px;font-weight:500;">
+    <!-- Кнопка "Назад" теперь ведет на страницу списка курсов -->
+    <a href="/pages/courses.php" class="back-link" style="display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary);text-decoration:none;margin-bottom:24px;font-weight:500;">
         ← Назад к курсам
     </a>
 
@@ -44,7 +50,7 @@ if (!$courseId) {
     window.COURSE_ID = <?= $courseId ?>;
 </script>
 
-<!-- Подключение JS -->
+<!-- Подключение JS (используем абсолютные пути от корня сайта) -->
 <script src="/js/common.js"></script>
 <script src="/js/auth.js"></script>
 <script src="/js/course.js"></script>

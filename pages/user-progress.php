@@ -99,7 +99,7 @@ $completedCourses = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="profile-progress-fill" style="width: <?= (int)$course['progress'] ?>%"></div>
                             </div>
                             <span class="profile-progress-text">Прогресс: <?= (int)$course['progress'] ?>%</span>
-                            <a href="/course.php?id=<?= $course['course_id'] ?>" class="btn-sm">Продолжить</a>
+                            <a href="/pages/course.php?id=<?= $course['course_id'] ?>" class="btn-sm">Продолжить</a>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -118,7 +118,7 @@ $completedCourses = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="profile-course-card completed">
                             <h3><?= htmlspecialchars($course['title']) ?></h3>
                             <span class="profile-badge-success">Завершён</span>
-                            <a href="/course.php?id=<?= $course['course_id'] ?>" class="btn-sm">Повторить</a>
+                            <a href="/pages/course.php?id=<?= $course['course_id'] ?>" class="btn-sm">Повторить</a>
                         </div>
                     <?php endforeach; ?>
                 </div>
