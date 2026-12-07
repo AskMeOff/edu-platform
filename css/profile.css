@@ -416,6 +416,7 @@
     color: #475569;
     font-size: 0.74rem;
     line-height: 1.4;
+    text-align: justify;
 }
 
 .file-note::before {
