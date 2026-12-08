@@ -1,6 +1,5 @@
 let allProgramCategories = [];
 let programsById = {};
-let topicsById = {};
 let currentProgramData = null;
 
 function programStatusName(s) {
@@ -24,6 +23,8 @@ function defaultProgramCover(title) {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
+// ==================== СПИСОК ПРОГРАММ ====================
+
 async function loadPrograms() {
     const grid = document.getElementById('programs-grid');
     if (!grid) return;
@@ -36,11 +37,13 @@ async function loadPrograms() {
     if (search) params.append('search', search);
     if (category) params.append('category', category);
     if (status) params.append('status', status);
+    if (window.PROGRAMS_PAGE_MODE === 'admin') {
+        params.append('scope', 'admin');
+    }
 
     try {
         const res = await fetch(`/api/programs.php?${params.toString()}`, { credentials: 'include' });
         const result = await res.json();
-
         if (!result.success) {
             showToast('Ошибка', result.error || 'Не удалось загрузить программы', 'error');
             return;
@@ -49,6 +52,7 @@ async function loadPrograms() {
         allProgramCategories = result.data.categories || [];
         renderPrograms(result.data.programs || []);
         updateProgramCategoryFilters();
+
         if (window.IS_ADMIN && window.PROGRAMS_PAGE_MODE === 'admin') {
             loadProgramTeachers();
         }
@@ -62,9 +66,7 @@ function renderPrograms(programs) {
     if (!grid) return;
 
     programsById = {};
-    programs.forEach(p => {
-        programsById[p.id] = p;
-    });
+    programs.forEach(p => { programsById[p.id] = p; });
 
     if (programs.length === 0) {
         grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-secondary);">Образовательные программы не найдены</p>';
@@ -82,13 +84,11 @@ function renderPrograms(programs) {
         const myBadge = isAdminPage && !window.IS_ADMIN && p.is_mine
             ? '<span style="position:absolute;top:16px;right:16px;z-index:2;background:#2563eb;color:white;padding:3px 10px;border-radius:12px;font-size:0.75rem;font-weight:600;">Моя программа</span>'
             : '';
-
         const canEdit = isAdminPage && (window.IS_ADMIN || p.can_manage);
         const canDelete = isAdminPage && window.IS_ADMIN;
-
         const actionsHtml = isAdminPage
             ? `<div class="program-card-actions">
-                    <a href="/pages/program.php?id=${p.id}" class="btn-small btn-topics">Темы и материалы</a>
+                    <a href="/pages/program.php?id=${p.id}" class="btn-small btn-topics">Открыть программу</a>
                     ${canEdit ? `<button class="btn-small btn-edit" onclick="openProgramModalById(${p.id})">Редактировать</button>` : ''}
                     ${canDelete ? `<button class="btn-small btn-danger-small" onclick="deleteProgram(${p.id})">Удалить</button>` : ''}
                </div>`
@@ -99,16 +99,13 @@ function renderPrograms(programs) {
                 <div class="card-image-wrapper">
                     <span class="category-badge">${escapeHtml(p.category)}</span>
                     ${window.IS_ADMIN ? statusBadge : myBadge}
-                    <img src="${imgSrc}"
-                         alt="${escapeHtml(p.title)}" class="card-image"
+                    <img src="${imgSrc}" alt="${escapeHtml(p.title)}" class="card-image"
                          onerror="this.onerror=null;this.src='${fallbackImg}'">
                 </div>
                 <div class="card-content">
                     <h3 class="card-title">${escapeHtml(p.title)}</h3>
                     <p class="card-description">${escapeHtml(p.description)}</p>
                     <div class="card-meta">
-                        <span class="meta-item">📑 Тем: ${p.topics_count || 0}</span>
-                        <span class="meta-item">📎 Материалов: ${p.materials_count || 0}</span>
                         ${p.teacher_name ? `<span class="meta-item">👤 ${escapeHtml(p.teacher_name)}</span>` : ''}
                     </div>
                     ${actionsHtml}
@@ -122,11 +119,9 @@ function updateProgramCategoryFilters() {
     const select = document.getElementById('programs-category');
     const datalist = document.getElementById('program-categories-list');
     if (!select) return;
-
     const current = select.value;
     select.innerHTML = '<option value="">Все направления</option>' +
         allProgramCategories.map(c => `<option value="${escapeHtml(c)}" ${c === current ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
-
     if (datalist) {
         datalist.innerHTML = allProgramCategories.map(c => `<option value="${escapeHtml(c)}">`).join('');
     }
@@ -137,7 +132,6 @@ async function loadProgramTeachers() {
         const res = await fetch('/api/admin-users.php?per_page=100', { credentials: 'include' });
         const result = await res.json();
         if (!result.success) return;
-
         const teachers = result.data.users.filter(u =>
             u.role === 'teacher' || u.role === 'admin' || u.role === 'super_admin'
         );
@@ -158,7 +152,6 @@ function openProgramModalById(id) {
 function openProgramModal(program = null) {
     const form = document.getElementById('program-form');
     if (!form) return;
-
     form.reset();
     document.querySelectorAll('#program-form .field-error').forEach(e => { e.textContent = ''; });
 
@@ -175,7 +168,7 @@ function openProgramModal(program = null) {
             document.getElementById('program-status').value = program.status || 'draft';
         }
     } else {
-        document.getElementById('program-modal-title').textContent = 'Новая образовательная программа';
+        document.getElementById('program-modal-title').textContent = 'Новый образовательный раздел';
         document.getElementById('program-id').value = '';
         if (window.IS_ADMIN) {
             document.getElementById('program-status').value = 'draft';
@@ -227,7 +220,6 @@ async function handleProgramFormSubmit(e) {
             body: JSON.stringify(data)
         });
         const result = await res.json();
-
         if (result.success) {
             showToast('Успешно', result.data.message, 'success');
             closeProgramModal();
@@ -246,8 +238,7 @@ async function handleProgramFormSubmit(e) {
 }
 
 async function deleteProgram(id) {
-    if (!confirm('Удалить эту образовательную программу вместе со всеми темами и материалами?')) return;
-
+    if (!confirm('Удалить эту образовательную программу вместе со всеми файлами?')) return;
     try {
         const res = await fetch(`/api/programs.php?id=${id}`, {
             method: 'DELETE',
@@ -264,6 +255,8 @@ async function deleteProgram(id) {
         showToast('Ошибка', 'Не удалось подключиться к серверу', 'error');
     }
 }
+
+// ==================== ДЕТАЛЬНАЯ СТРАНИЦА ПРОГРАММЫ ====================
 
 async function loadProgramDetail() {
     const root = document.getElementById('program-detail-root');
@@ -303,24 +296,10 @@ function renderProgramDetail(p) {
     const root = document.getElementById('program-detail-root');
     if (!root) return;
 
-    topicsById = {};
-    (p.topics || []).forEach(t => {
-        topicsById[t.id] = t;
-    });
-
     const canManage = Boolean(p.can_manage);
-    const totalMaterials = (p.topics || []).reduce((acc, t) => acc + (t.materials ? t.materials.length : 0), 0);
-
     const statusBadge = canManage
         ? `<span class="status-badge status-${p.status === 'published' ? 'active' : (p.status === 'draft' ? 'pending' : 'blocked')}">${programStatusName(p.status)}</span>`
         : '';
-
-    const topicsHtml = (p.topics && p.topics.length > 0)
-        ? p.topics.map((t, index) => renderTopicCard(t, index, canManage)).join('')
-        : `<div class="program-empty-topics">
-                <p>В этой образовательной программе пока нет тем.</p>
-                ${canManage ? '<button class="btn-auth" style="margin-top:14px;" onclick="openTopicModal()">+ Добавить первую тему</button>' : ''}
-           </div>`;
 
     root.innerHTML = `
         <div class="program-header-card">
@@ -329,263 +308,153 @@ function renderProgramDetail(p) {
                     <span class="program-category-pill">${escapeHtml(p.category)}</span>
                     ${statusBadge}
                 </div>
-                ${canManage ? '<button class="btn-auth" onclick="openTopicModal()">+ Добавить тему</button>' : ''}
+                ${canManage ? '<button class="btn-auth" onclick="openProgramTemplateModal()">✏️ Редактировать программу</button>' : ''}
             </div>
             <h1 class="program-title">${escapeHtml(p.title)}</h1>
             <p class="program-description">${escapeHtml(p.description).replace(/\n/g, '<br>')}</p>
             <div class="program-header-meta">
-                <span>📑 Тем: <strong>${(p.topics || []).length}</strong></span>
-                <span>📎 Материалов: <strong>${totalMaterials}</strong></span>
                 ${p.teacher_name ? `<span>👤 Ответственный: <strong>${escapeHtml(p.teacher_name)}</strong></span>` : ''}
             </div>
         </div>
 
-        <div class="program-topics-section">
-            <div class="program-topics-header">
-                <h2>Темы и учебные материалы</h2>
-            </div>
-            <div class="topics-list">
-                ${topicsHtml}
-            </div>
+        <div class="program-detail-grid">
+            ${renderSection('📋', 'Титульный лист', renderFileField(p.title_page_file, p.title_page_name))}
+            ${renderSection('📝', 'Пояснительная записка', renderTextField(p.explanatory_note))}
+            ${renderSection('📊', 'Учебно-тематический план', renderFileField(p.thematic_plan_file, p.thematic_plan_name))}
+            ${renderSection('📑', 'Содержание программы', renderFileField(p.program_content_file, p.program_content_name))}
+            ${renderSection('🎯', 'Ожидаемые результаты', renderTextField(p.expected_results))}
+            ${renderSection('✅', 'Формы подведения итогов', renderTextField(p.assessment_forms))}
+            ${renderSection('🛠️', 'Формы и методы', renderTextField(p.forms_and_methods))}
+            ${renderSection('📚', 'Литература', renderFilesList(p.literature_files, canManage))}
         </div>
     `;
 }
 
-function renderTopicCard(topic, index, canManage) {
-    const materials = topic.materials || [];
-    const materialsHtml = materials.length > 0
-        ? `<div class="material-list">${materials.map(m => renderMaterialItem(m, canManage)).join('')}</div>`
-        : '<div class="topic-empty-materials">Материалы в эту тему пока не добавлены</div>';
-
+function renderSection(icon, title, bodyHtml) {
     return `
-        <section class="topic-card">
-            <div class="topic-card-header">
-                <div class="topic-card-heading">
-                    <span class="topic-order-badge">${index + 1}</span>
-                    <div>
-                        <h3 class="topic-title">${escapeHtml(topic.title)}</h3>
-                        ${topic.description ? `<p class="topic-description">${escapeHtml(topic.description)}</p>` : ''}
-                    </div>
-                </div>
-                ${canManage ? `
-                <div class="topic-actions">
-                    <button class="btn-small btn-edit" onclick="openMaterialModal(${topic.id})">+ Материал</button>
-                    <button class="btn-small btn-history" onclick="openTopicModalById(${topic.id})">Изменить</button>
-                    <button class="btn-small btn-danger-small" onclick="deleteTopic(${topic.id})">Удалить</button>
-                </div>` : ''}
-            </div>
-            <div class="topic-card-body">
-                ${materialsHtml}
-            </div>
-        </section>
-    `;
-}
-
-function renderMaterialItem(m, canManage) {
-    let icon = '📄';
-    let bodyHtml = '';
-    let actionHtml = '';
-
-    if (m.material_type === 'file') {
-        icon = getFileIcon(m.file_name || m.file_path);
-        const safePath = escapeHtml(m.file_path || '');
-        const safeFileName = escapeHtml(m.file_name || 'Скачать файл');
-        bodyHtml = `<div class="material-sub">${safeFileName}</div>`;
-        actionHtml = `<a href="${safePath}" class="btn-small btn-edit" style="text-decoration:none;" download="${safeFileName}">Скачать</a>`;
-    } else if (m.material_type === 'link') {
-        icon = '🔗';
-        const safeUrl = escapeHtml(m.url || '');
-        bodyHtml = `<div class="material-sub">${safeUrl}</div>`;
-        actionHtml = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-small btn-edit" style="text-decoration:none;">Открыть</a>`;
-    } else {
-        icon = '📝';
-        bodyHtml = `<div class="material-text-body">${escapeHtml(m.content || '').replace(/\n/g, '<br>')}</div>`;
-    }
-
-    return `
-        <div class="material-item">
-            <div class="material-main">
-                <div class="material-icon">${icon}</div>
-                <div class="material-info">
-                    <div class="material-title">${escapeHtml(m.title)}</div>
-                    ${bodyHtml}
-                </div>
-            </div>
-            <div class="material-actions">
-                ${actionHtml}
-                ${canManage ? `<button class="btn-small btn-danger-small" onclick="deleteMaterial(${m.id})">Удалить</button>` : ''}
-            </div>
+        <div class="program-section">
+            <div class="program-section-title">${icon} ${title}</div>
+            <div class="program-section-body">${bodyHtml}</div>
         </div>
     `;
 }
 
-function openTopicModalById(topicId) {
-    openTopicModal(topicsById[topicId] || null);
-}
-
-function openTopicModal(topic = null) {
-    const form = document.getElementById('topic-form');
-    if (!form) return;
-
-    form.reset();
-    document.querySelectorAll('#topic-form .field-error').forEach(el => { el.textContent = ''; });
-
-    if (topic) {
-        document.getElementById('topic-modal-title').textContent = 'Редактировать тему';
-        document.getElementById('topic-id').value = topic.id;
-        document.getElementById('topic-title').value = topic.title || '';
-        document.getElementById('topic-description').value = topic.description || '';
-        document.getElementById('topic-sort-order').value = topic.sort_order ?? '';
-    } else {
-        document.getElementById('topic-modal-title').textContent = 'Новая тема';
-        document.getElementById('topic-id').value = '';
+function renderTextField(text) {
+    if (!text || !text.trim()) {
+        return '<span class="program-empty-placeholder">Не заполнено</span>';
     }
-
-    const modal = document.getElementById('topic-modal');
-    modal.style.display = 'flex';
-    setTimeout(() => modal.classList.add('open'), 10);
+    return escapeHtml(text).replace(/\n/g, '<br>');
 }
 
-function closeTopicModal() {
-    const m = document.getElementById('topic-modal');
-    if (!m) return;
-    m.classList.remove('open');
-    setTimeout(() => { m.style.display = 'none'; }, 300);
-}
-
-function closeTopicModalOnOverlay(e) {
-    if (e.target === e.currentTarget) closeTopicModal();
-}
-
-async function handleTopicFormSubmit(e) {
-    e.preventDefault();
-    document.querySelectorAll('#topic-form .field-error').forEach(el => { el.textContent = ''; });
-
-    const id = document.getElementById('topic-id').value;
-    const data = {
-        program_id: window.PROGRAM_ID,
-        title: document.getElementById('topic-title').value,
-        description: document.getElementById('topic-description').value,
-        sort_order: document.getElementById('topic-sort-order').value
-    };
-
-    try {
-        const url = id ? `/api/program-topics.php?id=${id}` : '/api/program-topics.php';
-        const method = id ? 'PUT' : 'POST';
-        const res = await fetch(url, {
-            method,
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
-        const result = await res.json();
-
-        if (result.success) {
-            showToast('Успешно', result.data.message, 'success');
-            closeTopicModal();
-            loadProgramDetail();
-        } else if (typeof result.error === 'object') {
-            Object.keys(result.error).forEach(field => {
-                const el = document.querySelector(`#topic-form .field-error[data-for="topic-${field}"]`);
-                if (el) el.textContent = result.error[field];
-            });
-        } else {
-            showToast('Ошибка', result.error || 'Не удалось сохранить тему', 'error');
-        }
-    } catch (err) {
-        showToast('Ошибка', 'Не удалось подключиться к серверу', 'error');
+function renderFileField(filePath, fileName) {
+    if (!filePath) {
+        return '<span class="program-empty-placeholder">Файл не загружен</span>';
     }
+    const icon = getFileIcon(fileName || filePath);
+    const name = fileName || filePath.split('/').pop();
+    return `<a href="${escapeHtml(filePath)}" class="program-file-link" download="${escapeHtml(name)}">${icon} ${escapeHtml(name)}</a>`;
 }
 
-async function deleteTopic(topicId) {
-    if (!confirm('Удалить тему вместе со всеми материалами?')) return;
+function renderFilesList(files, canManage) {
+    if (!files || files.length === 0) {
+        return '<span class="program-empty-placeholder">Файлы не загружены</span>';
+    }
+    return `<div class="program-files-list">${files.map(f => {
+        const icon = getFileIcon(f.file_name || f.file_path);
+        const name = f.file_name || f.file_path.split('/').pop();
+        return `
+            <div style="display:inline-flex;align-items:center;gap:6px;">
+                <a href="${escapeHtml(f.file_path)}" class="program-file-link" download="${escapeHtml(name)}">${icon} ${escapeHtml(name)}</a>
+                ${canManage ? `<button class="btn-small btn-danger-small" onclick="deleteLiteratureFile(${f.id})" title="Удалить файл">✕</button>` : ''}
+            </div>`;
+    }).join('')}</div>`;
+}
 
+async function deleteLiteratureFile(literatureId) {
+    if (!confirm('Удалить этот файл литературы?')) return;
     try {
-        const res = await fetch(`/api/program-topics.php?id=${topicId}`, {
+        const res = await fetch(`/api/programs.php?id=${window.PROGRAM_ID}&literature_id=${literatureId}`, {
             method: 'DELETE',
             credentials: 'include'
         });
         const result = await res.json();
         if (result.success) {
-            showToast('Удалено', 'Тема удалена', 'success');
+            showToast('Удалено', 'Файл удалён', 'success');
             loadProgramDetail();
         } else {
-            showToast('Ошибка', result.error || 'Не удалось удалить тему', 'error');
+            showToast('Ошибка', result.error || 'Не удалось удалить файл', 'error');
         }
     } catch (e) {
         showToast('Ошибка', 'Не удалось подключиться к серверу', 'error');
     }
 }
 
-function toggleMaterialTypeFields() {
-    const type = document.getElementById('material-type')?.value || 'file';
-    const fileGroup = document.getElementById('material-file-group');
-    const urlGroup = document.getElementById('material-url-group');
-    const contentGroup = document.getElementById('material-content-group');
+// ==================== МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ ШАБЛОНА ====================
 
-    if (fileGroup) fileGroup.style.display = type === 'file' ? 'block' : 'none';
-    if (urlGroup) urlGroup.style.display = type === 'link' ? 'block' : 'none';
-    if (contentGroup) contentGroup.style.display = type === 'text' ? 'block' : 'none';
-}
-
-function openMaterialModal(topicId) {
-    const form = document.getElementById('material-form');
+function openProgramTemplateModal() {
+    const form = document.getElementById('program-template-form');
     if (!form) return;
-
     form.reset();
-    document.querySelectorAll('#material-form .field-error').forEach(el => { el.textContent = ''; });
-    document.getElementById('material-topic-id').value = topicId;
-    document.getElementById('material-type').value = 'file';
-    toggleMaterialTypeFields();
+    document.querySelectorAll('#program-template-form .field-error').forEach(el => { el.textContent = ''; });
 
-    const modal = document.getElementById('material-modal');
+    if (currentProgramData) {
+        document.getElementById('pt-program-id').value = currentProgramData.id;
+        document.getElementById('pt-explanatory-note').value = currentProgramData.explanatory_note || '';
+        document.getElementById('pt-expected-results').value = currentProgramData.expected_results || '';
+        document.getElementById('pt-assessment-forms').value = currentProgramData.assessment_forms || '';
+        document.getElementById('pt-forms-methods').value = currentProgramData.forms_and_methods || '';
+    }
+
+    const modal = document.getElementById('program-template-modal');
     modal.style.display = 'flex';
     setTimeout(() => modal.classList.add('open'), 10);
 }
 
-function closeMaterialModal() {
-    const m = document.getElementById('material-modal');
+function closeProgramTemplateModal() {
+    const m = document.getElementById('program-template-modal');
     if (!m) return;
     m.classList.remove('open');
     setTimeout(() => { m.style.display = 'none'; }, 300);
 }
 
-function closeMaterialModalOnOverlay(e) {
-    if (e.target === e.currentTarget) closeMaterialModal();
+function closeProgramTemplateModalOnOverlay(e) {
+    if (e.target === e.currentTarget) closeProgramTemplateModal();
 }
 
-async function handleMaterialFormSubmit(e) {
+async function handleProgramTemplateFormSubmit(e) {
     e.preventDefault();
-    document.querySelectorAll('#material-form .field-error').forEach(el => { el.textContent = ''; });
+    document.querySelectorAll('#program-template-form .field-error').forEach(el => { el.textContent = ''; });
 
-    const submitBtn = document.getElementById('material-submit-btn');
-    const topicId = document.getElementById('material-topic-id').value;
-    const title = document.getElementById('material-title').value.trim();
-    const materialType = document.getElementById('material-type').value;
+    const submitBtn = document.getElementById('pt-submit-btn');
+    const programId = document.getElementById('pt-program-id').value;
 
     const formData = new FormData();
-    formData.append('topic_id', topicId);
-    formData.append('title', title);
-    formData.append('material_type', materialType);
+    formData.append('program_id', programId);
+    formData.append('explanatory_note', document.getElementById('pt-explanatory-note').value.trim());
+    formData.append('expected_results', document.getElementById('pt-expected-results').value.trim());
+    formData.append('assessment_forms', document.getElementById('pt-assessment-forms').value.trim());
+    formData.append('forms_and_methods', document.getElementById('pt-forms-methods').value.trim());
 
-    if (materialType === 'file') {
-        const fileInput = document.getElementById('material-file');
-        if (!fileInput.files[0]) {
-            const el = document.querySelector('#material-form .field-error[data-for="material-file"]');
-            if (el) el.textContent = 'Выберите файл для загрузки';
-            return;
+    const titlePageFile = document.getElementById('pt-title-page').files[0];
+    if (titlePageFile) formData.append('title_page_file', titlePageFile);
+
+    const thematicPlanFile = document.getElementById('pt-thematic-plan').files[0];
+    if (thematicPlanFile) formData.append('thematic_plan_file', thematicPlanFile);
+
+    const programContentFile = document.getElementById('pt-program-content').files[0];
+    if (programContentFile) formData.append('program_content_file', programContentFile);
+
+    const literatureFiles = document.getElementById('pt-literature').files;
+    if (literatureFiles.length > 0) {
+        for (let i = 0; i < literatureFiles.length; i++) {
+            formData.append('literature_files[]', literatureFiles[i]);
         }
-        formData.append('file', fileInput.files[0]);
-    } else if (materialType === 'link') {
-        formData.append('url', document.getElementById('material-url').value.trim());
-    } else {
-        formData.append('content', document.getElementById('material-content').value.trim());
     }
 
     if (submitBtn) submitBtn.disabled = true;
 
     try {
-        const res = await fetch('/api/program-materials.php', {
+        const res = await fetch(`/api/programs.php?id=${programId}&action=template`, {
             method: 'POST',
             credentials: 'include',
             body: formData
@@ -593,43 +462,25 @@ async function handleMaterialFormSubmit(e) {
         const result = await res.json();
 
         if (result.success) {
-            showToast('Успешно', result.data.message, 'success');
-            closeMaterialModal();
+            showToast('Успешно', 'Программа обновлена', 'success');
+            closeProgramTemplateModal();
             loadProgramDetail();
         } else if (typeof result.error === 'object') {
             Object.keys(result.error).forEach(field => {
-                const el = document.querySelector(`#material-form .field-error[data-for="material-${field}"]`);
+                const el = document.querySelector(`#program-template-form .field-error[data-for="pt-${field}"]`);
                 if (el) el.textContent = result.error[field];
             });
         } else {
-            showToast('Ошибка', result.error || 'Не удалось добавить материал', 'error');
+            showToast('Ошибка', result.error || 'Не удалось сохранить программу', 'error');
         }
     } catch (err) {
-        showToast('Ошибка', 'Не удалось загрузить материал', 'error');
+        showToast('Ошибка', 'Не удалось подключиться к серверу', 'error');
     } finally {
         if (submitBtn) submitBtn.disabled = false;
     }
 }
 
-async function deleteMaterial(materialId) {
-    if (!confirm('Удалить этот материал?')) return;
-
-    try {
-        const res = await fetch(`/api/program-materials.php?id=${materialId}`, {
-            method: 'DELETE',
-            credentials: 'include'
-        });
-        const result = await res.json();
-        if (result.success) {
-            showToast('Удалено', 'Материал удалён', 'success');
-            loadProgramDetail();
-        } else {
-            showToast('Ошибка', result.error || 'Не удалось удалить материал', 'error');
-        }
-    } catch (e) {
-        showToast('Ошибка', 'Не удалось подключиться к серверу', 'error');
-    }
-}
+// ==================== ИНИЦИАЛИЗАЦИЯ ====================
 
 document.addEventListener('DOMContentLoaded', () => {
     const mode = window.PROGRAMS_PAGE_MODE;
@@ -643,10 +494,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 timer = setTimeout(loadPrograms, 300);
             });
         }
-
         const catSelect = document.getElementById('programs-category');
         if (catSelect) catSelect.addEventListener('change', loadPrograms);
-
         const statusSelect = document.getElementById('programs-status');
         if (statusSelect) statusSelect.addEventListener('change', loadPrograms);
 
@@ -654,22 +503,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (programForm) programForm.addEventListener('submit', handleProgramFormSubmit);
 
         loadPrograms();
+
         if (mode === 'public' && typeof checkAuth === 'function') {
             checkAuth();
         }
     }
 
     if (mode === 'detail') {
-        const topicForm = document.getElementById('topic-form');
-        if (topicForm) topicForm.addEventListener('submit', handleTopicFormSubmit);
-
-        const materialForm = document.getElementById('material-form');
-        if (materialForm) materialForm.addEventListener('submit', handleMaterialFormSubmit);
-
-        const materialType = document.getElementById('material-type');
-        if (materialType) materialType.addEventListener('change', toggleMaterialTypeFields);
+        const templateForm = document.getElementById('program-template-form');
+        if (templateForm) {
+            templateForm.addEventListener('submit', handleProgramTemplateFormSubmit);
+        }
 
         loadProgramDetail();
+
         if (typeof checkAuth === 'function') {
             checkAuth();
         }

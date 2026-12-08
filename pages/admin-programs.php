@@ -28,7 +28,7 @@ $isAdmin = in_array($_SESSION['user_role'], [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
             <h1>📚 Образовательные программы</h1>
             <p><?= $isAdmin ? 'Управление образовательными программами, темами и учебными материалами' : 'Образовательные программы и добавление учебных материалов' ?></p>
         </div>
-        <button class="btn-auth" onclick="openProgramModal()">+ Добавить программу</button>
+        <button class="btn-auth" onclick="openProgramModal()">+ Добавить раздел</button>
     </div>
 
     <div class="admin-toolbar" style="display:flex;gap:12px;flex-wrap:wrap;">
@@ -59,7 +59,7 @@ $isAdmin = in_array($_SESSION['user_role'], [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
             <input type="hidden" id="program-id">
 
             <div class="form-group">
-                <label for="program-title">Название программы *</label>
+                <label for="program-title">Название раздела *</label>
                 <input type="text" id="program-title" placeholder="Например: Акушерство и гинекология" required>
                 <span class="field-error" data-for="program-title"></span>
             </div>
