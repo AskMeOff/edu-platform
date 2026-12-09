@@ -1403,6 +1403,7 @@ body {
 }
 
 .btn-enroll.enrolled:hover {
+    cursor: pointer;
     transform: none !important;
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
 }

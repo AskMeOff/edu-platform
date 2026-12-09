@@ -69,9 +69,13 @@ function handleGet($pdo, $id) {
 
         $course['is_enrolled'] = false;
         if (isset($_SESSION['user_id'])) {
-            $enrollStmt = $pdo->prepare("SELECT id FROM enrollments WHERE user_id = ? AND course_id = ?");
+            $enrollStmt = $pdo->prepare("SELECT id, status FROM enrollments WHERE user_id = ? AND course_id = ?");
             $enrollStmt->execute([$_SESSION['user_id'], $id]);
-            $course['is_enrolled'] = (bool)$enrollStmt->fetch();
+            $enrollment = $enrollStmt->fetch(PDO::FETCH_ASSOC);
+
+            $course['is_enrolled'] = (bool)$enrollment;
+            $course['enroll_id'] = $enrollment['id'] ?? null;
+            $course['enroll_status'] = $enrollment['status'] ?? null;
         }
 
 

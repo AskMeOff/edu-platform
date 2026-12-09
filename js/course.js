@@ -29,7 +29,6 @@ async function loadCourse() {
 
         container.innerHTML = `
             <div class="course-detail-layout">
-                <!-- Обложка -->
                 <div class="course-detail-image">
                     <img src="${escapeHtml(c.image_url || 'https://via.placeholder.com/1200x600?text=No+Image')}" 
                          alt="${escapeHtml(c.title)}"
@@ -39,11 +38,9 @@ async function loadCourse() {
                     </span>
                 </div>
 
-                <!-- Информация -->
                 <div class="course-detail-info">
                     <h1 class="course-detail-title">${escapeHtml(c.title)}</h1>
 
-                    <!-- Метаданные -->
                     <div class="course-detail-meta">
                         ${c.teacher_name ? `
                             <div class="meta-card">
@@ -86,13 +83,11 @@ async function loadCourse() {
                         ` : ''}
                     </div>
 
-                    <!-- Описание -->
                     <div class="course-detail-section">
                         <h2>О курсе</h2>
                         <p class="course-detail-description">${escapeHtml(c.description).replace(/\n/g, '<br>')}</p>
                     </div>
 
-                    <!-- Что вы узнаете -->
                     <div class="course-detail-section">
                         <h2>Что вы получите</h2>
                         <ul class="course-benefits">
@@ -105,11 +100,27 @@ async function loadCourse() {
 
                     <!-- Кнопка записи -->
                     <div class="course-detail-actions">
-                        <button class="btn-enroll ${c.is_enrolled ? 'enrolled' : ''}" 
-                                onclick="enrollCourse(${c.id})" 
-                                ${c.is_enrolled ? 'disabled' : ''}>
-                            ${c.is_enrolled ? '✅ Вы записаны на курс' : (c.status === 'published' ? '🎓 Записаться на курс' : '⏳ Курс скоро откроется')}
-                        </button>
+                        <button class="btn-enroll ${c.is_enrolled && c.enroll_status === 'active' ? 'enrolled' : ''}" 
+        onclick="${
+            c.enroll_status === 'active'
+                ? `cancelCourse(${c.id})`
+                : `enrollCourse(${c.id}, this)`
+        }" 
+        ${
+            (c.enroll_status === 'active') ||
+            (c.enroll_status === 'canceled' && c.status === 'published') ||
+            (!c.is_enrolled && c.status === 'published')
+                ? ''
+                : 'disabled'
+        }>
+    ${c.is_enrolled
+            ? (c.enroll_status === 'active'    ? '❌ Отменить запись'
+                : c.enroll_status === 'completed'  ? '✅ Курс пройден'
+                    : c.enroll_status === 'archived'   ? '📦 Курс в архиве'
+                        : c.enroll_status === 'canceled'   ? (c.status === 'published' ? '🎓 Записаться на курс' : '🚫 Запись отменена')
+                            : 'Записан')
+            : (c.status === 'published' ? '🎓 Записаться на курс' : '⏳ Курс скоро откроется')}
+</button>
                         <a href="/pages/courses.php" class="btn-secondary">Посмотреть другие курсы</a>
                     </div>
                 </div>
@@ -128,8 +139,49 @@ async function loadCourse() {
     }
 }
 
-async function enrollCourse(id) {
+async function cancelCourse(id){
     const btn = document.querySelector('.btn-enroll');
+    if (!btn || btn.disabled) return;
+
+    try {
+        const authRes = await fetch('/api/check-auth.php', { credentials: 'include' });
+        const authResult = await authRes.json();
+
+        if (!authResult.success || !authResult.data.authenticated) {
+            showToast('Требуется авторизация', 'Войдите, чтобы записаться на курс.', 'info');
+            setTimeout(() => { window.location.href = '/'; }, 1500);
+            return;
+        }
+
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Отмена записи...';
+
+        const res = await fetch('/api/enroll.php', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ course_id: id, status: 'canceled'})
+        });
+        const result = await res.json();
+
+        if (result.success) {
+            showToast('Успешно!', result.message, 'success');
+            btn.innerHTML = '❌ Вы отменили запись на курс';
+        } else {
+            showToast('Внимание', result.message, 'error');
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    } catch (e) {
+        console.error(e);
+        showToast('Ошибка сети', 'Не удалось записаться на курс', 'error');
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+    }
+}
+
+async function enrollCourse(id, btn) {
     if (!btn || btn.disabled) return;
 
     try {
@@ -156,11 +208,12 @@ async function enrollCourse(id) {
 
         if (result.success) {
             showToast('Успешно!', result.message, 'success');
-            btn.innerHTML = '✅ Вы записаны на курс';
+            btn.innerHTML = '❌ Отменить запись';
             btn.classList.add('enrolled');
-            btn.disabled = true;
+            btn.disabled = false;
+            btn.onclick = () => cancelCourse(id, btn);
         } else {
-            showToast('Внимание', result.message, 'error');
+            showToast('Внимание', result.message || 'Ошибка при записи', 'error');
             btn.disabled = false;
             btn.innerHTML = originalText;
         }

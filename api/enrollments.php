@@ -80,7 +80,7 @@ function handleUpdate($pdo) {
     $id = (int)($data['id'] ?? 0);
     $status = $data['status'] ?? '';
 
-    if (!$id || !in_array($status, ['active', 'completed', 'archived'])) {
+    if (!$id || !in_array($status, ['active', 'completed', 'archived', 'canceled'])) {
         sendResponse(false, [], 'Неверные данные', 400);
     }
 
