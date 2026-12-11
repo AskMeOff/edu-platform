@@ -49,65 +49,75 @@ async function loadCalendarEvents() {
 function renderCalendar() {
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
-    document.getElementById('calendar-month-year').textContent = `${monthNames[month]} ${year}`;
+    // обновляем заголовок месяца во ВСЕ календарях на странице
+    document.querySelectorAll('.js-calendar-month').forEach(el => {
+        el.textContent = `${monthNames[month]} ${year}`;
+    });
     loadCalendarEvents();
 }
 
 function renderCalendarGrid() {
+    const grids = document.querySelectorAll('.js-calendar-grid');
+    if (!grids.length) return;
+
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
-    const grid = document.getElementById('calendar-grid');
-    if (!grid) return;
-    grid.innerHTML = '';
+    const today = new Date();
 
-    dayNames.forEach(day => {
-        const el = document.createElement('div');
-        el.className = 'calendar-day-name';
-        el.textContent = day;
-        grid.appendChild(el);
-    });
+    // 1. Собираем описание ячеек (один раз)
+    const cells = [];
+
+    dayNames.forEach(day => cells.push({ type: 'name', text: day }));
 
     const firstDayOfMonth = new Date(year, month, 1).getDay();
     const adjustedFirstDay = firstDayOfMonth === 0 ? 6 : firstDayOfMonth - 1;
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const daysInPrevMonth = new Date(year, month, 0).getDate();
-    const today = new Date();
 
     for (let i = adjustedFirstDay - 1; i >= 0; i--) {
-        const el = document.createElement('div');
-        el.className = 'calendar-day other-month';
-        el.textContent = daysInPrevMonth - i;
-        grid.appendChild(el);
+        cells.push({ type: 'other', text: daysInPrevMonth - i });
     }
 
     for (let i = 1; i <= daysInMonth; i++) {
-        const el = document.createElement('div');
-        el.className = 'calendar-day';
-        el.textContent = i;
-
-        if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
-            el.classList.add('today');
-        }
-
         const dayEvents = calendarEvents.filter(e => e.day === i && e.month === month && e.year === year);
-        if (dayEvents.length > 0) {
-            el.classList.add('has-event');
-            el.style.cursor = 'pointer';
-            el.title = dayEvents.map(e => e.title).join(', ');
-            el.onclick = () => showDayEvents(i, month, year, dayEvents);
-        }
-
-        grid.appendChild(el);
+        cells.push({
+            type: 'day',
+            text: i,
+            isToday: i === today.getDate() && month === today.getMonth() && year === today.getFullYear(),
+            events: dayEvents
+        });
     }
 
-    const totalCells = grid.children.length;
-    const remainingCells = 42 - totalCells;
+    const remainingCells = 42 - cells.length;
     for (let i = 1; i <= remainingCells; i++) {
-        const el = document.createElement('div');
-        el.className = 'calendar-day other-month';
-        el.textContent = i;
-        grid.appendChild(el);
+        cells.push({ type: 'other', text: i });
     }
+
+    // 2. Рендерим в каждую сетку (главная + страница календаря)
+    grids.forEach(grid => {
+        grid.innerHTML = '';
+        cells.forEach(c => {
+            const el = document.createElement('div');
+            if (c.type === 'name') {
+                el.className = 'calendar-day-name';
+                el.textContent = c.text;
+            } else if (c.type === 'other') {
+                el.className = 'calendar-day other-month';
+                el.textContent = c.text;
+            } else {
+                el.className = 'calendar-day';
+                el.textContent = c.text;
+                if (c.isToday) el.classList.add('today');
+                if (c.events.length > 0) {
+                    el.classList.add('has-event');
+                    el.style.cursor = 'pointer';
+                    el.title = c.events.map(e => e.title).join(', ');
+                    el.onclick = () => showDayEvents(c.text, month, year, c.events);
+                }
+            }
+            grid.appendChild(el);
+        });
+    });
 }
 
 function renderEventsList(month, year) {

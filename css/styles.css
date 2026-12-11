@@ -1890,3 +1890,177 @@ body {
 .category-card:hover .category-link-text {
     gap: 8px;
 }
+
+/* ============================================================
+   ГЛАВНАЯ: БЛОКИ КАТЕГОРИЙ + КОМПАКТНЫЙ КАЛЕНДАРЬ СПРАВА
+   ============================================================ */
+.home-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px; /* блоки ужимаются, календарь справа */
+    gap: 24px;
+    align-items: stretch;
+    margin-top: 24px;
+}
+
+/* Карточки в левой колонке остаются в два столбца, но становятся уже */
+.home-layout .home-categories-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    margin-top: 0;
+}
+
+/* Компактный вид календаря — меньше, чем на странице «Календарь» */
+.home-calendar-widget {
+    padding: 18px 18px 14px;
+}
+
+.home-calendar-widget .calendar-header {
+    margin-bottom: 14px;
+}
+
+.home-calendar-widget .calendar-header h2 {
+    font-size: 1.1rem;
+}
+
+.home-calendar-widget .calendar-nav button {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+}
+
+.home-calendar-widget .calendar-nav button svg {
+    width: 14px;
+    height: 14px;
+}
+
+.home-calendar-widget .calendar-grid {
+    gap: 3px;
+}
+
+.home-calendar-widget .calendar-day-name {
+    font-size: 0.72rem;
+    padding: 4px 0;
+}
+
+.home-calendar-widget .calendar-day {
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.home-calendar-widget .calendar-day.has-event::after {
+    bottom: 4px;
+    width: 5px;
+    height: 5px;
+}
+
+.home-calendar-link {
+    display: block;
+    text-align: center;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    color: var(--primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.home-calendar-link:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+/* Планшет/мобильный: календарь уходит под блоки */
+@media (max-width: 1024px) {
+    .home-layout {
+        grid-template-columns: 1fr;
+    }
+    .home-calendar-widget {
+        max-width: 480px;
+        margin: 0 auto;
+        width: 100%;
+    }
+}
+
+/* ===== ОБЪЕДИНЁННЫЙ ЛОГОТИП В НАВИГАЦИИ ===== */
+.nav-brand-logos {
+    gap: 10px;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 6px 12px;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-brand-logos:hover .brand-logo {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+.brand-logo img {
+    display: block;
+    max-height: 42px;
+    max-width: 94px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Мобильный: плашки компактнее, чтобы не ломать навбар */
+@media (max-width: 768px) {
+    .nav-brand-logos { gap: 6px; }
+    .brand-logo {
+        height: 36px;
+        padding: 4px 8px;
+        border-radius: 8px;
+    }
+    .brand-logo img {
+        max-height: 26px;
+        max-width: 66px;
+    }
+}
+
+/* ============================================================
+   ВЫРАВНИВАНИЕ СТРОК В КАРТОЧКАХ КАТЕГОРИЙ (subgrid)
+   ============================================================ */
+@supports (grid-template-rows: subgrid) {
+
+    /* Общая сетка: колонки — карточки, строки — элементы карточек */
+    .home-categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+    }
+
+    /* Карточка растягивается на 4 строки родительской сетки:
+       1 — иконка, 2 — заголовок, 3 — описание, 4 — ссылка.
+       Все карточки делят одни и те же строки → содержимое на одном уровне */
+    .category-card {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: span 4;
+    }
+
+    /* Обёртка контента ложится на строки 2–4 и тоже становится subgrid,
+       чтобы её h3 / p / span встали в соответствующие общие строки */
+    .category-content {
+        grid-row: 2 / -1;
+        display: grid;
+        grid-template-rows: subgrid;
+    }
+
+    /* Межстрочные отступы теперь задаёт только gap родительской сетки,
+       маргины внутри карточки убираем, чтобы не ломать выравнивание */
+    .category-icon { margin-bottom: 0; }
+    .category-content h3 { margin: 0; }
+    .category-content p { margin: 0; flex-grow: 0; }
+}
+

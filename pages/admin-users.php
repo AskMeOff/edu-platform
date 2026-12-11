@@ -29,7 +29,11 @@ if (!in_array($role, [ROLE_TEACHER, ROLE_ADMIN, ROLE_SUPER_ADMIN])) {
 <body>
 <!-- Навигация -->
 <nav class="navbar">
-    <a href="/" class="nav-brand">EduFormed</a>
+    <a href="/" class="nav-brand nav-brand-logos" aria-label="EduFormed — образовательная платформа">
+        <span class="brand-logo"><img src="/img/logos/unicef.png" alt="UNICEF"></span>
+        <span class="brand-logo"><img src="/img/logos/partner-2.png" alt="Партнёр программы"></span>
+        <span class="brand-logo"><img src="/img/logos/partner-3.png" alt="Партнёр программы"></span>
+    </a>
     <ul class="nav-links">
         <li><a href="/">Главная</a></li>
         <li><a href="/pages/admin.php">Админ-панель</a></li>

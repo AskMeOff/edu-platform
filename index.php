@@ -40,43 +40,62 @@ $isAdmin = in_array($currentRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
             <p>Выберите направление для начала обучения или ознакомьтесь с расписанием мероприятий</p>
         </div>
 
-        <div class="home-categories-grid">
-            <?php if ($isAdmin): ?>
-            <a href="pages/admin-programs.php" class="category-card">
-                <?php else: ?>
-                <a href="pages/programs.php" class="category-card">
-                    <?php endif; ?>
-                    <div class="category-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                            <polyline points="2 17 12 22 22 17"></polyline>
-                            <polyline points="2 12 12 17 22 12"></polyline>
-                        </svg>
-                    </div>
-                    <div class="category-content">
-                        <h3>Образовательные программы дополнительного образования для взрослых</h3>
-                        <p>Комплексные программы обучения с выдачей сертификата. Структурированный путь развития профессиональных навыков.</p>
-                        <span class="category-link-text"><?= $isAdmin ? 'Управление программами &rarr;' : 'Перейти к программам &rarr;' ?></span>
-                    </div>
-                </a>
-
+        <div class="home-layout">
+            <div class="home-categories-grid">
                 <?php if ($isAdmin): ?>
-                <a href="pages/admin-courses.php" class="category-card">
+                <a href="pages/admin-programs.php" class="category-card">
                     <?php else: ?>
-                    <a href="pages/courses.php" class="category-card">
+                    <a href="pages/programs.php" class="category-card">
                         <?php endif; ?>
                         <div class="category-icon">
                             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                <polyline points="2 17 12 22 22 17"></polyline>
+                                <polyline points="2 12 12 17 22 12"></polyline>
                             </svg>
                         </div>
                         <div class="category-content">
-                            <h3>Обучающие курсы</h3>
-                            <p>Краткосрочные интерактивные модули для точечного развития цифровых, социальных и профессиональных компетенций.</p>
-                            <span class="category-link-text"><?= $isAdmin ? 'Управление курсами &rarr;' : 'Смотреть все курсы &rarr;' ?></span>
+                            <h3>Образовательные программы дополнительного образования для взрослых</h3>
+                            <p>Комплексные программы обучения с выдачей сертификата. Структурированный путь развития профессиональных навыков.</p>
+                            <span class="category-link-text"><?= $isAdmin ? 'Управление программами &rarr;' : 'Перейти к программам &rarr;' ?></span>
                         </div>
                     </a>
+
+                    <?php if ($isAdmin): ?>
+                    <a href="pages/admin-courses.php" class="category-card">
+                        <?php else: ?>
+                        <a href="pages/courses.php" class="category-card">
+                            <?php endif; ?>
+                            <div class="category-icon">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                                </svg>
+                            </div>
+                            <div class="category-content">
+                                <h3>Обучающие курсы</h3>
+                                <p>Краткосрочные интерактивные модули для точечного развития цифровых, социальных и профессиональных компетенций.</p>
+                                <span class="category-link-text"><?= $isAdmin ? 'Управление курсами &rarr;' : 'Смотреть все курсы &rarr;' ?></span>
+                            </div>
+                        </a>
+            </div>
+
+            <!-- ===== КОМПАКТНЫЙ КАЛЕНДАРЬ (главная) ===== -->
+            <aside class="calendar-card home-calendar-widget">
+                <div class="calendar-header">
+                    <h2 class="js-calendar-month">Месяц Год</h2>
+                    <div class="calendar-nav">
+                        <button onclick="changeMonth(-1)" aria-label="Предыдущий месяц">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <button onclick="changeMonth(1)" aria-label="Следующий месяц">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="calendar-grid js-calendar-grid"></div>
+                <a href="/?view=calendar" class="home-calendar-link">Открыть полный календарь &rarr;</a>
+            </aside>
         </div>
     </section>
 
@@ -90,7 +109,7 @@ $isAdmin = in_array($currentRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
         <div class="calendar-layout">
             <div class="calendar-card">
                 <div class="calendar-header">
-                    <h2 id="calendar-month-year">Месяц Год</h2>
+                    <h2 class="js-calendar-month">Месяц Год</h2>
                     <div class="calendar-nav">
                         <button onclick="changeMonth(-1)" aria-label="Предыдущий месяц">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
@@ -100,7 +119,7 @@ $isAdmin = in_array($currentRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
                         </button>
                     </div>
                 </div>
-                <div class="calendar-grid" id="calendar-grid"></div>
+                <div class="calendar-grid js-calendar-grid"></div>
             </div>
 
             <div class="events-list">

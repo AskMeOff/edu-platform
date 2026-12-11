@@ -33,7 +33,11 @@ $isUsers = ($currentFile === 'admin.php');
 ?>
 
 <nav class="navbar">
-    <a href="/" class="nav-brand">EduFormed</a>
+    <a href="/" class="nav-brand nav-brand-logos" aria-label="EduFormed — образовательная платформа">
+        <span class="brand-logo"><img src="/img/logos/unicef.png" alt="UNICEF"></span>
+        <span class="brand-logo"><img src="/img/logos/partner-2.png" alt="Партнёр программы"></span>
+        <span class="brand-logo"><img src="/img/logos/partner-3.png" alt="Партнёр программы"></span>
+    </a>
 
     <ul class="nav-links">
         <li><a href="/" class="<?= $isHome ? 'active' : '' ?>">Главная</a></li>
