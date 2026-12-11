@@ -72,7 +72,7 @@ $isAdmin = in_array($currentRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
                             </svg>
                         </div>
                         <div class="category-content">
-                            <h3>Отдельные курсы</h3>
+                            <h3>Обучающие курсы</h3>
                             <p>Краткосрочные интерактивные модули для точечного развития цифровых, социальных и профессиональных компетенций.</p>
                             <span class="category-link-text"><?= $isAdmin ? 'Управление курсами &rarr;' : 'Смотреть все курсы &rarr;' ?></span>
                         </div>
