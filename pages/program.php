@@ -138,6 +138,27 @@ include __DIR__ . '/../includes/nav.php';
                     <span class="field-error" data-for="pt-thematic-plan"></span>
                 </div>
 
+                <div class="form-group">
+                    <label for="pt-expected-results">Ожидаемые результаты</label>
+                    <textarea id="pt-expected-results" rows="6" style="width:100%;padding:12px 16px;border:1px solid var(--border-color);border-radius:10px;font-family:inherit;font-size:1rem;resize:vertical;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="pt-assessment-forms">Формы подведения итогов</label>
+                    <textarea id="pt-assessment-forms" rows="4" style="width:100%;padding:12px 16px;border:1px solid var(--border-color);border-radius:10px;font-family:inherit;font-size:1rem;resize:vertical;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="pt-forms-methods">Формы и методы</label>
+                    <textarea id="pt-forms-methods" rows="4" style="width:100%;padding:12px 16px;border:1px solid var(--border-color);border-radius:10px;font-family:inherit;font-size:1rem;resize:vertical;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="pt-literature">Литература (файлы)</label>
+                    <input type="file" id="pt-literature" multiple accept=".pdf,.doc,.docx,.zip,.rar">
+                    <span class="field-error" data-for="pt-literature"></span>
+                </div>
+
 
                 <div style="display:flex;gap:10px;margin-top:16px;">
                     <button type="submit" class="btn-submit" id="pt-submit-btn">Сохранить</button>

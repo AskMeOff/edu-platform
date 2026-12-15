@@ -318,11 +318,14 @@ function renderProgramDetail(p) {
         </div>
 
         <div class="program-detail-grid">
-            ${renderSection('📋', 'Титульный лист', renderFileField(p.title_page_file, p.title_page_name))}
-            ${renderSection('📝', 'Цели, задачи, сроки', renderTextField(p.explanatory_note))}
+             ${renderSection('📋', 'Титульный лист', renderFileField(p.title_page_file, p.title_page_name))}
+            ${renderSection('📝', 'Пояснительная записка', renderTextField(p.explanatory_note))}
+            ${renderSection('📊', 'Учебно-тематический план', renderFileField(p.thematic_plan_file, p.thematic_plan_name))}
             ${renderSection('📑', 'Содержание программы', renderFileField(p.program_content_file, p.program_content_name))}
-            ${renderSection('📊', 'План проведения обучающих курсов', renderFileField(p.thematic_plan_file, p.thematic_plan_name))}
-
+            ${renderSection('🎯', 'Ожидаемые результаты', renderTextField(p.expected_results))}
+            ${renderSection('✅', 'Формы подведения итогов', renderTextField(p.assessment_forms))}
+            ${renderSection('🛠️', 'Формы и методы', renderTextField(p.forms_and_methods))}
+            ${renderSection('📚', 'Литература', renderFilesList(p.literature_files, canManage))}
         </div>
     `;
 }
@@ -398,6 +401,9 @@ function openProgramTemplateModal() {
     if (currentProgramData) {
         document.getElementById('pt-program-id').value = currentProgramData.id;
         document.getElementById('pt-explanatory-note').value = currentProgramData.explanatory_note || '';
+        document.getElementById('pt-expected-results').value = currentProgramData.expected_results || '';
+        document.getElementById('pt-assessment-forms').value = currentProgramData.assessment_forms || '';
+        document.getElementById('pt-forms-methods').value = currentProgramData.forms_and_methods || '';
     }
 
     const modal = document.getElementById('program-template-modal');
@@ -426,6 +432,9 @@ async function handleProgramTemplateFormSubmit(e) {
     const formData = new FormData();
     formData.append('program_id', programId);
     formData.append('explanatory_note', document.getElementById('pt-explanatory-note').value.trim());
+    formData.append('expected_results', document.getElementById('pt-expected-results').value.trim());
+    formData.append('assessment_forms', document.getElementById('pt-assessment-forms').value.trim());
+    formData.append('forms_and_methods', document.getElementById('pt-forms-methods').value.trim());
 
     const titlePageFile = document.getElementById('pt-title-page').files[0];
     if (titlePageFile) formData.append('title_page_file', titlePageFile);
@@ -436,6 +445,12 @@ async function handleProgramTemplateFormSubmit(e) {
     const programContentFile = document.getElementById('pt-program-content').files[0];
     if (programContentFile) formData.append('program_content_file', programContentFile);
 
+    const literatureFiles = document.getElementById('pt-literature').files;
+    if (literatureFiles.length > 0) {
+        for (let i = 0; i < literatureFiles.length; i++) {
+            formData.append('literature_files[]', literatureFiles[i]);
+        }
+    }
 
     if (submitBtn) submitBtn.disabled = true;
 
