@@ -353,7 +353,7 @@ function renderFileField(filePath, fileName) {
     }
     const icon = getFileIcon(fileName || filePath);
     const name = fileName || filePath.split('/').pop();
-    return `<a href="${escapeHtml(filePath)}" class="program-file-link" download="${escapeHtml(name)}">${icon} ${escapeHtml(name)}</a>`;
+    return `<a href="${escapeHtml(filePath)}" class="program-file-link" target="_blank">${icon} ${escapeHtml(name)}</a>`;
 }
 
 function renderFilesList(files, canManage) {
@@ -365,7 +365,7 @@ function renderFilesList(files, canManage) {
         const name = f.file_name || f.file_path.split('/').pop();
         return `
             <div style="display:inline-flex;align-items:center;gap:6px;">
-                <a href="${escapeHtml(f.file_path)}" class="program-file-link" download="${escapeHtml(name)}">${icon} ${escapeHtml(name)}</a>
+                <a href="${escapeHtml(f.file_path)}" class="program-file-link" target="_blank">${icon} ${escapeHtml(name)}</a>
                 ${canManage ? `<button class="btn-small btn-danger-small" onclick="deleteLiteratureFile(${f.id})" title="Удалить файл">✕</button>` : ''}
             </div>`;
     }).join('')}</div>`;

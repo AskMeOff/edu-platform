@@ -445,7 +445,7 @@ function renderCourseModalFiles(filesMap) {
         }
         listEl.innerHTML = items.map(f => `
             <div class="course-file-row" data-file-id="${f.id}">
-                <a href="${escapeHtml(f.file_path)}" target="_blank" download="${escapeHtml(f.file_name)}">📄 ${escapeHtml(f.file_name)}</a>
+                <a href="${escapeHtml(f.file_path)}" target="_blank" >📄 ${escapeHtml(f.file_name)}</a>
                 <button type="button" class="course-file-delete" onclick="deleteCourseFile(${f.id}, '${type}', this)" title="Удалить файл">×</button>
             </div>
         `).join('');

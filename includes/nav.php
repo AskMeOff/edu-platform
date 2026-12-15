@@ -48,7 +48,6 @@ $isUsers = ($currentFile === 'admin.php');
             <?php if ($isAuth): ?>
                 <li><a href="/pages/courses.php" class="<?= $isCourses ? 'active' : '' ?>">Курсы</a></li>
             <?php endif; ?>
-            <li><a href="/pages/programs.php" class="<?= $isPrograms ? 'active' : '' ?>">Программы</a></li>
 
         <?php elseif ($isTeacher): ?>
             <li><a href="/pages/admin-courses.php" class="<?= $isMyCourses ? 'active' : '' ?>">Мои курсы</a></li>
