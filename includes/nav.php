@@ -12,6 +12,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+$isAuth = isset($_SESSION['user_id']);
 $currentRole = $_SESSION['user_role'] ?? ROLE_STUDENT;
 $isStudent = ($currentRole === ROLE_STUDENT);
 $isTeacher = ($currentRole === ROLE_TEACHER);
@@ -44,7 +45,10 @@ $isUsers = ($currentFile === 'admin.php');
         <li><a href="/?view=calendar" class="<?= $isCalendar ? 'active' : '' ?>">Календарь</a></li>
 
         <?php if ($isStudent): ?>
-            <li><a href="/pages/courses.php" class="<?= $isCourses ? 'active' : '' ?>">Курсы</a></li>
+            <?php if ($isAuth): ?>
+                <li><a href="/pages/courses.php" class="<?= $isCourses ? 'active' : '' ?>">Курсы</a></li>
+            <?php endif; ?>
+            <li><a href="/pages/programs.php" class="<?= $isPrograms ? 'active' : '' ?>">Программы</a></li>
 
         <?php elseif ($isTeacher): ?>
             <li><a href="/pages/admin-courses.php" class="<?= $isMyCourses ? 'active' : '' ?>">Мои курсы</a></li>
@@ -69,7 +73,9 @@ $isUsers = ($currentFile === 'admin.php');
             <li><a href="/?view=calendar" class="<?= $isCalendar ? 'active' : '' ?>" onclick="toggleMobileMenu();">Календарь</a></li>
 
             <?php if ($isStudent): ?>
-                <li><a href="/pages/courses.php" class="<?= $isCourses ? 'active' : '' ?>" onclick="toggleMobileMenu();">Курсы</a></li>
+                <?php if ($isAuth): ?>
+                    <li><a href="/pages/courses.php" class="<?= $isCourses ? 'active' : '' ?>" onclick="toggleMobileMenu();">Курсы</a></li>
+                <?php endif; ?>
                 <li><a href="/pages/programs.php" class="<?= $isPrograms ? 'active' : '' ?>" onclick="toggleMobileMenu();">Программы</a></li>
             <?php elseif ($isTeacher): ?>
                 <li><a href="/pages/admin-courses.php" class="<?= $isMyCourses ? 'active' : '' ?>" onclick="toggleMobileMenu();">Мои курсы</a></li>

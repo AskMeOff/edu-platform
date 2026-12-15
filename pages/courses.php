@@ -4,6 +4,11 @@ header('Content-Type: text/html; charset=utf-8');
 header_remove('Access-Control-Allow-Origin');
 header_remove('Access-Control-Allow-Methods');
 header_remove('Access-Control-Allow-Headers');
+
+if (!isset($_SESSION['user_id'])) {
+    header('Location: /');
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="ru">

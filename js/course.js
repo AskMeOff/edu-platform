@@ -4,6 +4,42 @@
 
 const COURSE_ID = window.COURSE_ID || 0;
 
+const COURSE_MATERIAL_GROUPS = [
+    { key: 'plan', label: 'План' },
+    { key: 'lecture', label: 'Лекция' },
+    { key: 'workshop', label: 'Практикум' },
+    { key: 'presentation', label: 'Презентация' },
+    { key: 'case_study', label: 'Ситуационная задача' },
+    { key: 'lecturer_text', label: 'Текст лектора' }
+];
+
+function renderCourseMaterialsSection(filesMap) {
+    if (!filesMap || typeof filesMap !== 'object') return '';
+    const groupsHtml = COURSE_MATERIAL_GROUPS.map(({ key, label }) => {
+        const items = Array.isArray(filesMap[key]) ? filesMap[key] : [];
+        if (items.length === 0) return '';
+        const links = items.map(f => `
+            <div class="course-file-row">
+                <a href="${escapeHtml(f.file_path)}" target="_blank" download="${escapeHtml(f.file_name)}">📄 ${escapeHtml(f.file_name)}</a>
+            </div>
+        `).join('');
+        return `
+            <div class="course-materials-group">
+                <h3>${label}</h3>
+                <div class="course-files-list">${links}</div>
+            </div>
+        `;
+    }).join('');
+
+    if (!groupsHtml) return '';
+    return `
+        <div class="course-detail-section">
+            <h2>Материалы курса</h2>
+            ${groupsHtml}
+        </div>
+    `;
+}
+
 async function loadCourse() {
     const container = document.getElementById('course-content');
     if (!container) return;
@@ -97,6 +133,8 @@ async function loadCourse() {
                             <li>✅ Сертификат по окончании</li>
                         </ul>
                     </div>
+
+                    ${renderCourseMaterialsSection(c.files)}
 
                     <!-- Кнопка записи -->
                     <div class="course-detail-actions">

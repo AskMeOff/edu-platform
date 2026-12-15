@@ -2,6 +2,20 @@
 require_once 'config.php';
 require_once __DIR__ . '/user-actions-helper.php';
 
+const COURSE_FILE_TYPES = [
+    'plan' => 'План',
+    'lecture' => 'Лекция',
+    'workshop' => 'Практикум',
+    'presentation' => 'Презентация',
+    'case_study' => 'Ситуационная задача',
+    'lecturer_text' => 'Текст лектора',
+];
+
+const COURSE_ALLOWED_EXT = [
+    'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx',
+    'txt', 'rtf', 'odt', 'ods', 'odp', 'jpg', 'jpeg', 'png', 'zip', 'rar'
+];
+
 $method = $_SERVER['REQUEST_METHOD'];
 $id = isset($_GET['id']) ? (int)$_GET['id'] : null;
 
@@ -10,19 +24,92 @@ switch ($method) {
         handleGet($pdo, $id);
         break;
     case 'POST':
-        handleCreate($pdo);
+        if (($_GET['action'] ?? '') === 'upload_files') {
+            handleUploadFiles($pdo, $id);
+        } else {
+            handleCreate($pdo);
+        }
         break;
     case 'PUT':
         handleUpdate($pdo, $id);
         break;
     case 'DELETE':
-        handleDelete($pdo, $id);
+        if (isset($_GET['file_id'])) {
+            handleDeleteFile($pdo, (int)$_GET['file_id']);
+        } else {
+            handleDelete($pdo, $id);
+        }
         break;
     default:
         sendResponse(false, [], 'Метод не разрешён', 405);
 }
 
-// ===== GET: список курсов или один курс =====
+function emptyCourseFilesMap(): array {
+    $map = [];
+    foreach (array_keys(COURSE_FILE_TYPES) as $type) {
+        $map[$type] = [];
+    }
+    return $map;
+}
+
+function resolveCourseDiskPath(string $dbPath): string {
+    $clean = preg_replace('#^(?:\.\./)+#', '', ltrim($dbPath, '/'));
+    return dirname(__DIR__) . '/' . $clean;
+}
+
+function deleteCourseFileFromDisk(?string $dbPath): void {
+    if (!$dbPath) {
+        return;
+    }
+    $full = resolveCourseDiskPath($dbPath);
+    if (is_file($full)) {
+        @unlink($full);
+    }
+}
+
+function canEditCourseRow(array $course): bool {
+    $myRole = $_SESSION['user_role'] ?? '';
+    $myId = (int)($_SESSION['user_id'] ?? 0);
+    if (in_array($myRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN])) {
+        return true;
+    }
+    return $myRole === ROLE_TEACHER && (int)$course['teacher_id'] === $myId;
+}
+
+function fetchCourseFilesMap(PDO $pdo, array $courseIds): array {
+    $result = [];
+    foreach ($courseIds as $cid) {
+        $result[(int)$cid] = emptyCourseFilesMap();
+    }
+    if (empty($courseIds)) {
+        return $result;
+    }
+    try {
+        $placeholders = implode(',', array_fill(0, count($courseIds), '?'));
+        $stmt = $pdo->prepare(
+            "SELECT id, course_id, file_type, file_path, file_name, sort_order
+             FROM course_files
+             WHERE course_id IN ($placeholders)
+             ORDER BY sort_order ASC, id ASC"
+        );
+        $stmt->execute(array_map('intval', $courseIds));
+        foreach ($stmt->fetchAll() as $row) {
+            $cid = (int)$row['course_id'];
+            $type = $row['file_type'];
+            if (isset($result[$cid][$type])) {
+                $result[$cid][$type][] = [
+                    'id' => (int)$row['id'],
+                    'file_type' => $type,
+                    'file_path' => $row['file_path'],
+                    'file_name' => $row['file_name'] ?: basename($row['file_path']),
+                ];
+            }
+        }
+    } catch (PDOException $e) {
+    }
+    return $result;
+}
+
 function handleGet($pdo, $id) {
     // Режим календаря: GET /courses.php?calendar=1&year=2026&month=10
     if (isset($_GET['calendar'])) {
@@ -47,6 +134,8 @@ function handleGet($pdo, $id) {
         sendResponse(true, ['events' => $events]);
     }
 
+    requireAuth();
+
     if ($id) {
         // Один курс
         $stmt = $pdo->prepare("
@@ -65,6 +154,10 @@ function handleGet($pdo, $id) {
             sendResponse(false, [], 'Курс не найден', 404);
         }
 
+        if ($course['status'] !== 'published' && !canEditCourseRow($course)) {
+            sendResponse(false, [], 'Курс не найден', 404);
+        }
+
         $course['is_mine'] = (isset($_SESSION['user_id']) && $course['teacher_id'] == $_SESSION['user_id']);
 
         $course['is_enrolled'] = false;
@@ -78,6 +171,8 @@ function handleGet($pdo, $id) {
             $course['enroll_status'] = $enrollment['status'] ?? null;
         }
 
+        $filesMap = fetchCourseFilesMap($pdo, [$id]);
+        $course['files'] = $filesMap[$id] ?? emptyCourseFilesMap();
 
         sendResponse(true, ['course' => $course]);
     } else {
@@ -127,9 +222,14 @@ function handleGet($pdo, $id) {
         $stmt->execute($params);
         $courses = $stmt->fetchAll();
 
+        $courseIds = array_column($courses, 'id');
+        $filesByCourse = fetchCourseFilesMap($pdo, $courseIds);
+
         foreach ($courses as &$c) {
             $c['is_mine'] = (isset($_SESSION['user_id']) && $c['teacher_id'] == $_SESSION['user_id']);
+            $c['files'] = $filesByCourse[(int)$c['id']] ?? emptyCourseFilesMap();
         }
+        unset($c);
 
         $catStmt = $pdo->query("SELECT DISTINCT category FROM courses ORDER BY category");
         $categories = $catStmt->fetchAll(PDO::FETCH_COLUMN);
@@ -321,6 +421,126 @@ function handleUpdate($pdo, $id) {
     }
 }
 
+function handleUploadFiles(PDO $pdo, $id) {
+    requireAuth();
+
+    $courseId = $id ?: (int)($_POST['course_id'] ?? 0);
+    if (!$courseId) {
+        sendResponse(false, [], 'Не указан ID курса', 400);
+    }
+
+    $stmt = $pdo->prepare("SELECT * FROM courses WHERE id = ?");
+    $stmt->execute([$courseId]);
+    $course = $stmt->fetch();
+
+    if (!$course) {
+        sendResponse(false, [], 'Курс не найден', 404);
+    }
+
+    if (!canEditCourseRow($course)) {
+        sendResponse(false, [], 'У вас нет прав на редактирование этого курса', 403);
+    }
+
+    $uploadDir = dirname(__DIR__) . "/uploads/courses/course_{$courseId}";
+    $maxSize = 50 * 1024 * 1024;
+    $uploadedCount = 0;
+
+    $insertStmt = $pdo->prepare(
+        "INSERT INTO course_files (course_id, file_type, file_path, file_name, sort_order)
+         VALUES (?, ?, ?, ?, ?)"
+    );
+    $orderStmt = $pdo->prepare(
+        "SELECT COALESCE(MAX(sort_order), 0) + 1 FROM course_files WHERE course_id = ? AND file_type = ?"
+    );
+
+    foreach (array_keys(COURSE_FILE_TYPES) as $type) {
+        if (empty($_FILES[$type]) || !isset($_FILES[$type]['name'])) {
+            continue;
+        }
+
+        $raw = $_FILES[$type];
+        $names = is_array($raw['name']) ? $raw['name'] : [$raw['name']];
+        $tmpNames = is_array($raw['tmp_name']) ? $raw['tmp_name'] : [$raw['tmp_name']];
+        $errors = is_array($raw['error']) ? $raw['error'] : [$raw['error']];
+        $sizes = is_array($raw['size']) ? $raw['size'] : [$raw['size']];
+
+        for ($i = 0; $i < count($names); $i++) {
+            if ($errors[$i] === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            if ($errors[$i] !== UPLOAD_ERR_OK) {
+                sendResponse(false, [], 'Ошибка загрузки файла: ' . $names[$i], 400);
+            }
+            if ($sizes[$i] > $maxSize) {
+                sendResponse(false, [], 'Файл слишком большой (макс. 50 МБ): ' . $names[$i], 422);
+            }
+
+            $ext = strtolower(pathinfo($names[$i], PATHINFO_EXTENSION));
+            if (!in_array($ext, COURSE_ALLOWED_EXT, true)) {
+                sendResponse(false, [], 'Недопустимый формат файла: ' . $names[$i], 422);
+            }
+
+            if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+                sendResponse(false, [], 'Не удалось создать папку для загрузки файлов', 500);
+            }
+
+            $storedName = $type . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+            $dest = $uploadDir . '/' . $storedName;
+
+            if (!move_uploaded_file($tmpNames[$i], $dest)) {
+                sendResponse(false, [], 'Не удалось сохранить файл на сервере', 500);
+            }
+
+            $dbPath = "/uploads/courses/course_{$courseId}/{$storedName}";
+            $origName = basename($names[$i]);
+
+            $orderStmt->execute([$courseId, $type]);
+            $nextOrder = (int)$orderStmt->fetchColumn();
+
+            $insertStmt->execute([$courseId, $type, $dbPath, $origName, $nextOrder]);
+            $uploadedCount++;
+        }
+    }
+
+    $filesMap = fetchCourseFilesMap($pdo, [$courseId]);
+
+    sendResponse(true, [
+        'uploaded' => $uploadedCount,
+        'files' => $filesMap[$courseId] ?? emptyCourseFilesMap(),
+        'message' => 'Файлы загружены'
+    ]);
+}
+
+function handleDeleteFile(PDO $pdo, int $fileId) {
+    requireAuth();
+
+    if (!$fileId) {
+        sendResponse(false, [], 'Не указан ID файла', 400);
+    }
+
+    $stmt = $pdo->prepare(
+        "SELECT cf.*, c.teacher_id
+         FROM course_files cf
+         JOIN courses c ON c.id = cf.course_id
+         WHERE cf.id = ?"
+    );
+    $stmt->execute([$fileId]);
+    $file = $stmt->fetch();
+
+    if (!$file) {
+        sendResponse(false, [], 'Файл не найден', 404);
+    }
+
+    if (!canEditCourseRow($file)) {
+        sendResponse(false, [], 'Недостаточно прав для удаления файла', 403);
+    }
+
+    $pdo->prepare("DELETE FROM course_files WHERE id = ?")->execute([$fileId]);
+    deleteCourseFileFromDisk($file['file_path']);
+
+    sendResponse(true, ['message' => 'Файл удалён']);
+}
+
 // ===== DELETE: удаление курса =====
 function handleDelete($pdo, $id) {
     requireAuth();
@@ -332,9 +552,20 @@ function handleDelete($pdo, $id) {
         sendResponse(false, [], 'Недостаточно прав для удаления курсов', 403);
     }
 
+    $filesToDelete = [];
+    try {
+        $fStmt = $pdo->prepare("SELECT file_path FROM course_files WHERE course_id = ?");
+        $fStmt->execute([$id]);
+        $filesToDelete = $fStmt->fetchAll(PDO::FETCH_COLUMN);
+    } catch (PDOException $e) {
+    }
+
     $stmt = $pdo->prepare("DELETE FROM courses WHERE id = ?");
     try {
         $stmt->execute([$id]);
+        foreach ($filesToDelete as $fp) {
+            deleteCourseFileFromDisk($fp);
+        }
         logUserAction($pdo, $_SESSION['user_id'], 'course_delete');
         sendResponse(true, ['message' => 'Курс удалён']);
     } catch (PDOException $e) {
