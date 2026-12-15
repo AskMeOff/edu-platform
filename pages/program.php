@@ -106,7 +106,7 @@ include __DIR__ . '/../includes/nav.php';
 
 <?php if ($isStaff): ?>
     <!-- Модальное окно редактирования шаблона программы -->
-    <div id="program-template-modal" class="modal-overlay" onclick="closeProgramTemplateModalOnOverlay(event)">
+    <div id="program-template-modal" class="modal-overlay" > <!-- onclick="closeProgramTemplateModalOnOverlay(event)" -->
         <div class="modal" style="max-width:720px;max-height:90vh;overflow-y:auto;">
             <div class="modal-header">
                 <h2 id="program-template-modal-title">Редактировать программу</h2>

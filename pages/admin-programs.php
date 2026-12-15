@@ -49,7 +49,7 @@ $isAdmin = in_array($_SESSION['user_role'], [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
     <div class="courses-grid" id="programs-grid"></div>
 </div>
 
-<div id="program-modal" class="modal-overlay" onclick="closeProgramModalOnOverlay(event)">
+<div id="program-modal" class="modal-overlay" > <!-- onclick="closeProgramModalOnOverlay(event)" -->
     <div class="modal" style="max-width:600px;">
         <div class="modal-header">
             <h2 id="program-modal-title">Новая образовательная программа</h2>

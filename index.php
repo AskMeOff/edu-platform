@@ -44,9 +44,9 @@ $isAdmin = in_array($currentRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
             <div class="home-categories-grid">
                 <?php if ($isAdmin): ?>
                 <a href="pages/admin-programs.php" class="category-card">
-                    <?php else: ?>
-                    <a href="pages/programs.php" class="category-card">
-                        <?php endif; ?>
+<!--                    --><?php //else: ?>
+<!--                    <a href="pages/programs.php" class="category-card">-->
+
                         <div class="category-icon">
                             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
@@ -60,6 +60,7 @@ $isAdmin = in_array($currentRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
                             <span class="category-link-text"><?= $isAdmin ? 'Управление программами &rarr;' : 'Перейти к программам &rarr;' ?></span>
                         </div>
                     </a>
+                <?php endif; ?>
 
                     <?php if ($isAdmin): ?>
                     <a href="pages/admin-courses.php" class="category-card">

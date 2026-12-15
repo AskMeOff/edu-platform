@@ -55,7 +55,7 @@ $isAdmin = in_array($_SESSION['user_role'], [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
 </div>
 
 <!-- Модалка создания/редактирования курса -->
-<div id="course-modal" class="modal-overlay" onclick="closeCourseModalOnOverlay(event)">
+<div id="course-modal" class="modal-overlay" > <!-- onclick="closeCourseModalOnOverlay(event)"-->
     <div class="modal" style="max-width:600px;">
         <div class="modal-header">
             <h2 id="course-modal-title">Новый курс</h2>
