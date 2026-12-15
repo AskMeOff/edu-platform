@@ -5,6 +5,11 @@ header_remove('Access-Control-Allow-Origin');
 header_remove('Access-Control-Allow-Methods');
 header_remove('Access-Control-Allow-Headers');
 
+if (!isset($_SESSION['user_id'])) {
+    header('Location: /');
+    exit;
+}
+
 $courseId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if (!$courseId) {
     // Если ID не передан, перенаправляем на список курсов

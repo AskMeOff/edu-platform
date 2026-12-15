@@ -63,21 +63,23 @@ $isAdmin = in_array($currentRole, [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
 
                     <?php if ($isAdmin): ?>
                     <a href="pages/admin-courses.php" class="category-card">
-                        <?php else: ?>
-                        <a href="pages/courses.php" class="category-card">
-                            <?php endif; ?>
-                            <div class="category-icon">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                                </svg>
-                            </div>
-                            <div class="category-content">
-                                <h3>Обучающие курсы</h3>
-                                <p>Краткосрочные интерактивные модули для точечного развития цифровых, социальных и профессиональных компетенций.</p>
-                                <span class="category-link-text"><?= $isAdmin ? 'Управление курсами &rarr;' : 'Смотреть все курсы &rarr;' ?></span>
-                            </div>
-                        </a>
+                    <?php elseif ($isAuth): ?>
+                    <a href="pages/courses.php" class="category-card">
+                    <?php else: ?>
+                    <a href="#" class="category-card" onclick="event.preventDefault(); toggleModal();">
+                    <?php endif; ?>
+                        <div class="category-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                        </div>
+                        <div class="category-content">
+                            <h3>Обучающие курсы</h3>
+                            <p>Краткосрочные интерактивные модули для точечного развития цифровых, социальных и профессиональных компетенций.</p>
+                            <span class="category-link-text"><?= $isAdmin ? 'Управление курсами &rarr;' : ($isAuth ? 'Смотреть все курсы &rarr;' : 'Войдите для доступа к курсам &rarr;') ?></span>
+                        </div>
+                    </a>
             </div>
 
             <!-- ===== КОМПАКТНЫЙ КАЛЕНДАРЬ (главная) ===== -->

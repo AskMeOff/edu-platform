@@ -138,6 +138,46 @@ $isAdmin = in_array($_SESSION['user_role'], [ROLE_ADMIN, ROLE_SUPER_ADMIN]);
                 </div>
             <?php endif; ?>
 
+            <div class="course-files-section">
+                <div class="course-files-section-title">Материалы курса</div>
+
+                <div class="form-group">
+                    <label for="course-files-plan">План</label>
+                    <input type="file" id="course-files-plan" name="plan[]" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.rtf,.odt,.ods,.odp,.jpg,.jpeg,.png,.zip,.rar">
+                    <div id="course-files-list-plan" class="course-files-list"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="course-files-lecture">Лекция</label>
+                    <input type="file" id="course-files-lecture" name="lecture[]" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.rtf,.odt,.ods,.odp,.jpg,.jpeg,.png,.zip,.rar">
+                    <div id="course-files-list-lecture" class="course-files-list"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="course-files-workshop">Практикум</label>
+                    <input type="file" id="course-files-workshop" name="workshop[]" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.rtf,.odt,.ods,.odp,.jpg,.jpeg,.png,.zip,.rar">
+                    <div id="course-files-list-workshop" class="course-files-list"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="course-files-presentation">Презентация</label>
+                    <input type="file" id="course-files-presentation" name="presentation[]" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.rtf,.odt,.ods,.odp,.jpg,.jpeg,.png,.zip,.rar">
+                    <div id="course-files-list-presentation" class="course-files-list"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="course-files-case_study">Ситуационная задача</label>
+                    <input type="file" id="course-files-case_study" name="case_study[]" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.rtf,.odt,.ods,.odp,.jpg,.jpeg,.png,.zip,.rar">
+                    <div id="course-files-list-case_study" class="course-files-list"></div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="course-files-lecturer_text">Текст лектора</label>
+                    <input type="file" id="course-files-lecturer_text" name="lecturer_text[]" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.rtf,.odt,.ods,.odp,.jpg,.jpeg,.png,.zip,.rar">
+                    <div id="course-files-list-lecturer_text" class="course-files-list"></div>
+                </div>
+            </div>
+
             <div style="display:flex;gap:10px;">
                 <button type="submit" class="btn-submit">Сохранить</button>
                 <button type="button" class="btn-submit" style="background:var(--text-secondary);" onclick="closeCourseModal()">Отмена</button>

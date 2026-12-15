@@ -306,6 +306,8 @@ function renderActionsPagination(p) {
 // ============================================================
 
 let allCategories = [];
+let coursesById = {};
+const COURSE_FILE_TYPES = ['plan', 'lecture', 'workshop', 'presentation', 'case_study', 'lecturer_text'];
 
 async function loadCourses() {
     const grid = document.getElementById('courses-grid');
@@ -341,6 +343,11 @@ async function loadCourses() {
 function renderCourses(courses) {
     const grid = document.getElementById('courses-grid');
     if (!grid) return;
+
+    coursesById = {};
+    courses.forEach(c => {
+        coursesById[c.id] = c;
+    });
 
     if (courses.length === 0) {
         grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-secondary);">Курсы не найдены</p>';
@@ -378,7 +385,7 @@ function renderCourses(courses) {
                     </div>
                     ${canEdit || canDelete ? `
                     <div style="display:flex;gap:8px;margin-top:auto;">
-                        ${canEdit ? `<button class="btn-small btn-edit" style="flex:1;" onclick='openCourseModal(${JSON.stringify(c).replace(/'/g, "&#39;")})'>Редактировать</button>` : ''}
+                        ${canEdit ? `<button class="btn-small btn-edit" style="flex:1;" onclick="openCourseModalById(${c.id})">Редактировать</button>` : ''}
                         ${canDelete ? `<button class="btn-small" style="background:#ef4444;color:white;" onclick="deleteCourse(${c.id})">Удалить</button>` : ''}
                     </div>` : ''}
                 </div>
@@ -423,6 +430,56 @@ async function loadTeachers() {
     }
 }
 
+function openCourseModalById(id) {
+    openCourseModal(coursesById[id] || null);
+}
+
+function renderCourseModalFiles(filesMap) {
+    COURSE_FILE_TYPES.forEach(type => {
+        const listEl = document.getElementById(`course-files-list-${type}`);
+        if (!listEl) return;
+        const items = (filesMap && Array.isArray(filesMap[type])) ? filesMap[type] : [];
+        if (items.length === 0) {
+            listEl.innerHTML = '';
+            return;
+        }
+        listEl.innerHTML = items.map(f => `
+            <div class="course-file-row" data-file-id="${f.id}">
+                <a href="${escapeHtml(f.file_path)}" target="_blank" download="${escapeHtml(f.file_name)}">📄 ${escapeHtml(f.file_name)}</a>
+                <button type="button" class="course-file-delete" onclick="deleteCourseFile(${f.id}, '${type}', this)" title="Удалить файл">×</button>
+            </div>
+        `).join('');
+    });
+}
+
+async function deleteCourseFile(fileId, type, btn) {
+    if (!confirm('Удалить этот файл?')) return;
+    if (btn) btn.disabled = true;
+
+    try {
+        const res = await fetch(`/api/courses.php?file_id=${fileId}`, {
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        const result = await res.json();
+        if (result.success) {
+            const row = btn ? btn.closest('.course-file-row') : null;
+            if (row) row.remove();
+            const courseId = document.getElementById('course-id')?.value;
+            if (courseId && coursesById[courseId]?.files?.[type]) {
+                coursesById[courseId].files[type] = coursesById[courseId].files[type].filter(f => f.id !== fileId);
+            }
+            showToast('Удалено', 'Файл удалён', 'success');
+        } else {
+            showToast('Ошибка', result.error || 'Не удалось удалить файл', 'error');
+            if (btn) btn.disabled = false;
+        }
+    } catch (e) {
+        showToast('Ошибка', 'Не удалось подключиться к серверу', 'error');
+        if (btn) btn.disabled = false;
+    }
+}
+
 function openCourseModal(course = null) {
     const form = document.getElementById('course-form');
     if (!form) return;
@@ -446,6 +503,7 @@ function openCourseModal(course = null) {
             document.getElementById('course-teacher-id').value = course.teacher_id || '';
             document.getElementById('course-status').value = course.status || 'draft';
         }
+        renderCourseModalFiles(course.files || {});
     } else {
         document.getElementById('course-modal-title').textContent = 'Новый курс';
         document.getElementById('course-id').value = '';
@@ -454,6 +512,7 @@ function openCourseModal(course = null) {
         if (window.IS_ADMIN) {
             document.getElementById('course-status').value = 'draft';
         }
+        renderCourseModalFiles({});
     }
 
     const modal = document.getElementById('course-modal');
@@ -510,6 +569,34 @@ async function handleCourseFormSubmit(e) {
         const result = await res.json();
 
         if (result.success) {
+            const savedCourseId = id || result.data.id;
+            const fileFormData = new FormData();
+            let hasFiles = false;
+
+            COURSE_FILE_TYPES.forEach(type => {
+                const input = document.getElementById(`course-files-${type}`);
+                if (input && input.files && input.files.length > 0) {
+                    Array.from(input.files).forEach(file => {
+                        fileFormData.append(`${type}[]`, file);
+                        hasFiles = true;
+                    });
+                }
+            });
+
+            if (hasFiles && savedCourseId) {
+                const upRes = await fetch(`/api/courses.php?id=${savedCourseId}&action=upload_files`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    body: fileFormData
+                });
+                const upResult = await upRes.json();
+                if (!upResult.success) {
+                    showToast('Ошибка загрузки файлов', upResult.error || 'Не удалось загрузить файлы', 'error');
+                    loadCourses();
+                    return;
+                }
+            }
+
             showToast('Успешно', result.data.message, 'success');
             closeCourseModal();
             loadCourses();
