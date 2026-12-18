@@ -26,6 +26,9 @@ switch ($method) {
     case 'POST':
         if (($_GET['action'] ?? '') === 'upload_files') {
             handleUploadFiles($pdo, $id);
+        } elseif (($_GET['action'] ?? '') === 'upload_chunk') {
+            // НОВАЯ ВЕТКА: Обработка загрузки файла частями
+            handleUploadChunk($pdo, $id);
         } else {
             handleCreate($pdo);
         }
@@ -572,4 +575,129 @@ function handleDelete($pdo, $id) {
         sendResponse(false, [], 'Ошибка при удалении курса', 500);
     }
 }
+
+function handleUploadChunk(PDO $pdo, $id) {
+    requireAuth();
+
+    $courseId = $id ?: (int)($_POST['course_id'] ?? 0);
+    if (!$courseId) {
+        sendResponse(false, [], 'Не указан ID курса', 400);
+    }
+
+    $stmt = $pdo->prepare("SELECT * FROM courses WHERE id = ?");
+    $stmt->execute([$courseId]);
+    $course = $stmt->fetch();
+
+    if (!$course || !canEditCourseRow($course)) {
+        sendResponse(false, [], 'У вас нет прав на редактирование этого курса', 403);
+    }
+
+    $chunkIndex = (int)($_POST['chunk_index'] ?? 0);
+    $totalChunks = (int)($_POST['total_chunks'] ?? 1);
+    $fileName = $_POST['file_name'] ?? '';
+    $fileType = $_POST['file_type'] ?? '';
+    $expectedTotalSize = (int)($_POST['file_size'] ?? 0); // Получаем ожидаемый размер из JS
+
+    if (!$fileName || !$fileType || !isset($_FILES['file_chunk'])) {
+        sendResponse(false, [], 'Неверные данные части файла', 400);
+    }
+
+    $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+    if (!in_array($ext, COURSE_ALLOWED_EXT, true)) {
+        sendResponse(false, [], 'Недопустимый формат файла: ' . $fileName, 422);
+    }
+
+    $uploadDir = dirname(__DIR__) . "/uploads/courses/course_{$courseId}";
+    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+        sendResponse(false, [], 'Не удалось создать папку для загрузки файлов', 500);
+    }
+
+    // ИСПРАВЛЕНИЕ 1: Убрали time() из хеша.
+    // Теперь имя временного файла строго привязано к имени файла, курсу и сессии.
+    // Оно будет одинаковым для всех чанков одного файла.
+    $tempFileName = 'temp_' . md5($fileName . $courseId . session_id());
+    $tempFilePath = $uploadDir . '/' . $tempFileName;
+
+    $chunkFile = $_FILES['file_chunk']['tmp_name'];
+    $chunkError = $_FILES['file_chunk']['error'];
+
+    if ($chunkError !== UPLOAD_ERR_OK) {
+        sendResponse(false, [], 'Ошибка загрузки части файла (код: ' . $chunkError . ')', 400);
+    }
+
+    // ИСПРАВЛЕНИЕ 2: Если это первый чанк, удаляем старый временный файл
+    // (на случай, если пользователь прервал загрузку и начал заново)
+    if ($chunkIndex === 0 && file_exists($tempFilePath)) {
+        @unlink($tempFilePath);
+    }
+
+    // ИСПРАВЛЕНИЕ 3: Используем file_put_contents с FILE_APPEND и LOCK_EX.
+    // Это самый безопасный способ дозаписи бинарных данных в PHP,
+    // который предотвращает конфликты при одновременной записи.
+    $chunkData = file_get_contents($chunkFile);
+    if ($chunkData === false) {
+        sendResponse(false, [], 'Не удалось прочитать часть файла', 500);
+    }
+
+    if (file_put_contents($tempFilePath, $chunkData, FILE_APPEND | LOCK_EX) === false) {
+        sendResponse(false, [], 'Ошибка записи файла на диск', 500);
+    }
+
+    // Если это последняя часть, финализируем файл
+    if ($chunkIndex === $totalChunks - 1) {
+        $finalSize = filesize($tempFilePath);
+
+        // ИСПРАВЛЕНИЕ 4: Проверяем, что итоговый размер совпадает с ожидаемым
+        // (допуск в 100 байт на случай служебных символов, но для бинарных файлов должно быть точно)
+        if ($expectedTotalSize > 0 && abs($finalSize - $expectedTotalSize) > 100) {
+            @unlink($tempFilePath);
+            sendResponse(false, [], "Ошибка сборки файла: ожидаемый размер {$expectedTotalSize} байт, собрано {$finalSize} байт. Файл поврежден.", 500);
+        }
+
+        $maxSize = 250 * 1024 * 1024;
+        if ($finalSize > $maxSize) {
+            @unlink($tempFilePath);
+            sendResponse(false, [], 'Итоговый файл слишком большой (макс. 250 МБ)', 422);
+        }
+
+        $storedName = $fileType . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        $finalDest = $uploadDir . '/' . $storedName;
+
+        // Переименовываем временный файл в финальный
+        if (!rename($tempFilePath, $finalDest)) {
+            // Fallback для разных файловых систем
+            copy($tempFilePath, $finalDest);
+            @unlink($tempFilePath);
+        }
+
+        $dbPath = "/uploads/courses/course_{$courseId}/{$storedName}";
+        $origName = basename($fileName);
+
+        $orderStmt = $pdo->prepare(
+            "SELECT COALESCE(MAX(sort_order), 0) + 1 FROM course_files WHERE course_id = ? AND file_type = ?"
+        );
+        $orderStmt->execute([$courseId, $fileType]);
+        $nextOrder = (int)$orderStmt->fetchColumn();
+
+        $insertStmt = $pdo->prepare(
+            "INSERT INTO course_files (course_id, file_type, file_path, file_name, sort_order)
+             VALUES (?, ?, ?, ?, ?)"
+        );
+        $insertStmt->execute([$courseId, $fileType, $dbPath, $origName, $nextOrder]);
+
+        sendResponse(true, [
+            'message' => 'Файл успешно собран и сохранен',
+            'file_name' => $origName,
+            'file_path' => $dbPath
+        ]);
+    } else {
+        sendResponse(true, [
+            'message' => 'Часть ' . ($chunkIndex + 1) . ' из ' . $totalChunks . ' загружена',
+            'chunk_index' => $chunkIndex
+        ]);
+    }
+}
+
 ?>
+
+

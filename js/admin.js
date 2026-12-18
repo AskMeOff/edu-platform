@@ -445,7 +445,7 @@ function renderCourseModalFiles(filesMap) {
         }
         listEl.innerHTML = items.map(f => `
             <div class="course-file-row" data-file-id="${f.id}">
-                <a href="${escapeHtml(f.file_path)}" target="_blank" >📄 ${escapeHtml(f.file_name)}</a>
+                <a href="https://view.officeapps.live.com/op/view.aspx?src=http://edu.formed.by${escapeHtml(f.file_path)}" target="_blank" >📄 ${escapeHtml(f.file_name)}</a>
                 <button type="button" class="course-file-delete" onclick="deleteCourseFile(${f.id}, '${type}', this)" title="Удалить файл">×</button>
             </div>
         `).join('');
@@ -537,6 +537,21 @@ async function handleCourseFormSubmit(e) {
 
     e.preventDefault();
 
+    const submitBtn = form.querySelector('button[type="submit"]') || form.querySelector('button');
+    const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+
+    const setLoading = (isLoading, progressText = '') => {
+        if (!submitBtn) return;
+        submitBtn.disabled = isLoading;
+        if (isLoading) {
+            submitBtn.innerHTML = `<span class="btn-spinner"></span> ${progressText || 'Сохранение...'}`;
+        } else {
+            submitBtn.innerHTML = originalBtnHTML;
+        }
+    };
+
+    setLoading(true);
+
     const id = document.getElementById('course-id').value;
     const data = {
         title: document.getElementById('course-title').value,
@@ -560,6 +575,8 @@ async function handleCourseFormSubmit(e) {
         const url = id ? `/api/courses.php?id=${id}` : '/api/courses.php';
         const method = id ? 'PUT' : 'POST';
 
+        setLoading(true, 'Сохранение данных...');
+
         const res = await fetch(url, {
             method,
             credentials: 'include',
@@ -570,30 +587,43 @@ async function handleCourseFormSubmit(e) {
 
         if (result.success) {
             const savedCourseId = id || result.data.id;
-            const fileFormData = new FormData();
-            let hasFiles = false;
 
+            // Собираем все файлы для загрузки
+            const filesToUpload = [];
             COURSE_FILE_TYPES.forEach(type => {
                 const input = document.getElementById(`course-files-${type}`);
                 if (input && input.files && input.files.length > 0) {
                     Array.from(input.files).forEach(file => {
-                        fileFormData.append(`${type}[]`, file);
-                        hasFiles = true;
+                        filesToUpload.push({ type, file });
                     });
                 }
             });
 
-            if (hasFiles && savedCourseId) {
-                const upRes = await fetch(`/api/courses.php?id=${savedCourseId}&action=upload_files`, {
-                    method: 'POST',
-                    credentials: 'include',
-                    body: fileFormData
-                });
-                const upResult = await upRes.json();
-                if (!upResult.success) {
-                    showToast('Ошибка загрузки файлов', upResult.error || 'Не удалось загрузить файлы', 'error');
-                    loadCourses();
-                    return;
+            // Загружаем файлы по одному с отображением прогресса
+            if (filesToUpload.length > 0 && savedCourseId) {
+                for (let i = 0; i < filesToUpload.length; i++) {
+                    const { type, file } = filesToUpload[i];
+                    const fileFormData = new FormData();
+                    fileFormData.append(`${type}[]`, file);
+
+                    const progressText = `Файл ${i + 1}/${filesToUpload.length}: ${file.name}`;
+                    setLoading(true, progressText);
+
+                    const uploadSuccess = await uploadFileInChunks(
+                        `/api/courses.php?action=upload_chunk`,
+                        file,
+                        type,
+                        savedCourseId,
+                        (percent) => {
+                            setLoading(true, `${progressText} (${percent}%)`);
+                        }
+                    );
+
+                    if (!uploadSuccess.success) {
+                        showToast('Ошибка загрузки файлов', uploadSuccess.error || 'Не удалось загрузить файлы', 'error');
+                        loadCourses();
+                        return;
+                    }
                 }
             }
 
@@ -612,7 +642,112 @@ async function handleCourseFormSubmit(e) {
         }
     } catch (err) {
         showToast('Ошибка', 'Не удалось подключиться к серверу', 'error');
+    } finally {
+        setLoading(false);
     }
+}
+
+// Функция для загрузки файла с отслеживанием прогресса
+function uploadFileWithProgress(url, formData, onProgress) {
+    return new Promise((resolve) => {
+        const xhr = new XMLHttpRequest();
+
+        xhr.upload.addEventListener('progress', (e) => {
+            if (e.lengthComputable) {
+                const percent = Math.round((e.loaded / e.total) * 100);
+                onProgress(percent);
+            }
+        });
+
+        xhr.addEventListener('load', () => {
+            console.log('XHR Response Status:', xhr.status);
+            console.log('XHR Response Text:', xhr.responseText);
+
+            try {
+                const result = JSON.parse(xhr.responseText);
+                resolve(result);
+            } catch (e) {
+                console.error('JSON Parse Error:', e);
+                console.error('Response was:', xhr.responseText);
+                resolve({
+                    success: false,
+                    error: `Ошибка обработки ответа сервера (статус: ${xhr.status})`
+                });
+            }
+        });
+
+        xhr.addEventListener('error', () => {
+            resolve({ success: false, error: 'Ошибка соединения при загрузке файла' });
+        });
+
+        xhr.addEventListener('abort', () => {
+            resolve({ success: false, error: 'Загрузка файла отменена' });
+        });
+
+        xhr.open('POST', url);
+        xhr.withCredentials = true;
+        xhr.send(formData);
+    });
+}
+
+// Функция для загрузки файла частями (вызывается внутри handleCourseFormSubmit)
+async function uploadFileInChunks(url, file, type, courseId, onProgress) {
+    const CHUNK_SIZE = 5 * 1024 * 1024; // 5 МБ на часть (безопасно для любого php.ini)
+    const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+
+    for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
+        const start = chunkIndex * CHUNK_SIZE;
+        const end = Math.min(start + CHUNK_SIZE, file.size);
+        const chunk = file.slice(start, end);
+
+        const formData = new FormData();
+        formData.append('file_chunk', chunk);
+        formData.append('chunk_index', chunkIndex);
+        formData.append('total_chunks', totalChunks);
+        formData.append('file_name', file.name);
+        formData.append('file_type', type);
+        formData.append('course_id', courseId);
+        formData.append('file_size', file.size);
+
+        const result = await new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    const chunkPercent = (e.loaded / e.total) * 100;
+                    const totalPercent = Math.round(((chunkIndex + chunkPercent / 100) / totalChunks) * 100);
+                    onProgress(totalPercent);
+                }
+            });
+
+            xhr.addEventListener('load', () => {
+                try {
+                    const res = JSON.parse(xhr.responseText);
+                    if (res.success) {
+                        resolve(res);
+                    } else {
+                        reject(res);
+                    }
+                } catch (e) {
+                    reject({ success: false, error: 'Ошибка обработки ответа сервера', raw: xhr.responseText });
+                }
+            });
+
+            xhr.addEventListener('error', () => reject({ success: false, error: 'Ошибка сети при загрузке части файла' }));
+
+            // ВАЖНО: action=upload_chunk, а не upload_files
+            xhr.open('POST', url.replace('action=upload_files', 'action=upload_chunk'));
+            xhr.withCredentials = true;
+            xhr.send(formData);
+        });
+
+        // Если сервер вернул ошибку, прерываем цикл
+        if (!result.success) {
+            return result;
+        }
+    }
+
+    return { success: true };
 }
 
 async function deleteCourse(id) {

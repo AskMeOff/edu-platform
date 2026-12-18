@@ -248,7 +248,7 @@ if (!$user) {
                     if (data[key]) {
                         const path = String(data[key]).replace('/../../', '/');
                         document.getElementById(`${type}_preview`).innerHTML =
-                            `<a href="${escapeHtml(path)}" target="_blank" class="document-link">📄 Текущий файл</a>
+                            `<a href="https://view.officeapps.live.com/op/view.aspx?src=http://edu.formed.by${escapeHtml(path)}" target="_blank" class="document-link">📄 Текущий файл</a>
                              <button type="button" class="btn-delete-file" data-type="${type}">Удалить</button>`;
                     }
                 });

@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const result = await response.json();
             if (result.success) {
                 const preview = document.getElementById(`${type}_preview`);
-                preview.innerHTML = `<a href="${escapeHtml(result.path)}" target="_blank" class="document-link">📄 ${escapeHtml(file.name)}</a>
+                preview.innerHTML = `<a href="https://view.officeapps.live.com/op/view.aspx?src=http://edu.formed.by${escapeHtml(result.path)}" target="_blank" class="document-link">📄 ${escapeHtml(file.name)}</a>
                     <button type="button" class="btn-delete-file" data-type="${type}">Удалить</button>`;
                 showToast('Файл успешно загружен', 'success');
             } else {

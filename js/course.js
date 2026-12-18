@@ -20,7 +20,7 @@ function renderCourseMaterialsSection(filesMap) {
         if (items.length === 0) return '';
         const links = items.map(f => `
             <div class="course-file-row">
-                <a href="${escapeHtml(f.file_path)}" target="_blank" >📄 ${escapeHtml(f.file_name)}</a>
+                <a href="https://view.officeapps.live.com/op/view.aspx?src=http://edu.formed.by${escapeHtml(f.file_path)}" target="_blank" >📄 ${escapeHtml(f.file_name)}</a>
             </div>
         `).join('');
         return `
